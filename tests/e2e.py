@@ -72,7 +72,8 @@ def main():
         check("문구: 기부 표준 문구(운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 전액 기부 예정)",
               "운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 전액 기부 예정" in body_text)
         check("문구: 반대 오기 0건(광고 수익은 … 전액 기부)", "광고 수익은 ㈜선행 연계 전액 기부 예정" not in body_text)
-        check("문구: 13종 LIVE · 10종 0건", "13종" in body_text and "10종" not in body_text)
+        check("문구: 19종 LIVE · 13종·10종 0건", "19종" in body_text and "10종" not in body_text and "13종" not in body_text)
+        check("허브 판매처 스트립 19종", pg.eval_on_selector_all(".hub__item", "els => els.length") == 19)
         check("문구: 기부금 세액공제 미적용 고지", "일반 법인(주식회사) 매출 기부 방식이므로 이용자의 연말정산 기부금 소득·세액공제는 적용되지 않습니다" in body_text)
         check("문구: 광고 슬롯 준비(승인 후 자동 활성)", "승인 후 자동 활성" in body_text)
 

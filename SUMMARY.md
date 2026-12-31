@@ -196,3 +196,14 @@ desktop_home_v1.png · mobile_home_v1.png · reader_ad_slot_v1.png · community_
 ### 11-5. 검증
 - Playwright E2E **65 checks · 65 PASS · 0 FAIL** (로컬 127.0.0.1:8790 · 1280×800 + 390×844) · pageerror 0 · 모바일 가로 넘침 0.
 - 스크린샷 4종 재촬영(문구 변경 반영): `desktop_home_v1.png` · `mobile_home_v1.png` · `reader_ad_slot_v1.png` · `community_moderation_v1.png`.
+
+---
+
+## 12. v1.2 — 해봄 허브 19종 동기화 (2026-12-31 · Wave 28)
+
+- **`data/catalog.json` `hub_titles` 13 → 19줄**: Wave 27 판타지 간판 3종(Alice's Adventures in Wonderland & Through the Looking-Glass · The Wonderful Wizard of Oz · Peter and Wendy) + Wave 26 3종(Fathers and Sons · Germinal · Père Goriot), 각 Payhip $3.99 LIVE 링크(`B9tJf` · `eiEWN` · `Z2uiq` · `qn3FS` · `1U2YD` · `NWJQT`) · `anchor` `#en084`·`#en083`·`#en080`·`#en091`·`#en094`·`#en095`.
+- **판타지 1번 관 간판 3종 `edition` 연결**: `alice`(EN_084) · `oz`(EN_083) · `peter-pan`(EN_080) 에 `edition`(기존 스키마 + `stores` 3곳: Payhip $3.99 · Ko-fi $3.99 · BOOTH ¥600 — Wave 27 실측 LIVE).
+- **`assets/js/app.js`**: about 문구 `해봄 클래식 허브(13종 LIVE)` → `(19종 LIVE)` · `editionRow()` 가 `edition.stores`(다중 판매처) 버튼 3개를 렌더(기존 단일 `edition` 12종은 그대로).
+- **`config/monetization.json`** house ad `haebom-hub-all-titles`: `13종 LIVE` → `19종 LIVE` · `13종 전체 보기` → `19종 전체 보기`.
+- **`README.md`** LIVE 판매처 13종 → 19종(2곳) · **`tests/e2e.py`** 문구 검사 19종 + 허브 스트립 19종 체크 1개 추가(**66 checks**).
+- **변경 없음**: 기부 문구(`운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 전액 기부 예정`), 55편 수록작·뷰어·모금함·광고 슬롯·커뮤니티 감시 로직.

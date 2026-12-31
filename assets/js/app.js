@@ -328,7 +328,7 @@
         '<div class="about__card">' +
           '<h3>해봄 소장용 완결판 ($2.99~$3.99)</h3>' +
           '<p>해봄이 새로 편집·해설한 PDF 완역판은 아래 LIVE 판매처에서 바로 소장할 수 있습니다. 무료 발췌 너머의 전체 본문과 해설이 담겨 있습니다.</p>' +
-          '<p><a href="' + HUB_URL + '" target="_blank" rel="noopener">해봄 클래식 허브(13종 LIVE) ↗</a></p>' +
+          '<p><a href="' + HUB_URL + '" target="_blank" rel="noopener">해봄 클래식 허브(19종 LIVE) ↗</a></p>' +
         '</div>' +
       '</div>' +
     '</section>';
@@ -399,8 +399,11 @@
 
   function editionRow(w) {
     if (w.edition) {
+      var storeLinks = (w.edition.stores && w.edition.stores.length) ? w.edition.stores.map(function (st) {
+        return '<a class="btn btn--ghost" href="' + esc(st.url) + '" target="_blank" rel="noopener sponsored">해봄 소장용 완결판 · ' + esc(st.store) + ' ' + esc(st.price) + ' ↗</a>';
+      }).join('') : '';
       return '<div class="reader__edition">' +
-        '<a class="btn btn--ghost" href="' + esc(w.edition.url) + '" target="_blank" rel="noopener sponsored">해봄 소장용 완결판 ' + esc(w.edition.price) + ' 소장하기 ↗</a>' +
+        (storeLinks || ('<a class="btn btn--ghost" href="' + esc(w.edition.url) + '" target="_blank" rel="noopener sponsored">해봄 소장용 완결판 ' + esc(w.edition.price) + ' 소장하기 ↗</a>')) +
         (w.edition.hub ? '<a class="btn btn--link" href="' + esc(w.edition.hub) + '" target="_blank" rel="noopener">해봄 허브에서 보기</a>' : '') +
       '</div>';
     }
