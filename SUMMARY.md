@@ -48,7 +48,7 @@
 
 ```
 index.html · assets/css/app.css · assets/js/app.js      정적 SPA (해시 라우팅)
-assets/covers/*.webp (49) · assets/brand/               아트표지 49 + SF 초판표지 3 + 엠블럼/OG
+assets/covers/*.webp (49) · assets/brand/               해봄 아트표지 46 + SF 초판표지 3 + 엠블럼/OG
 modules/daily-featured.js                               [공용] 매일 대표작 KST 로테이션
 modules/monetization-slots.js                           [공용] 광고·제휴·후원 슬롯 엔진
 modules/haebom-community.js                             [공용] 하트+댓글+감시 위젯
@@ -89,7 +89,7 @@ desktop_home_v1.png · mobile_home_v1.png · reader_ad_slot_v1.png · community_
 
 - **소설 원문**: Project Gutenberg 공개 정본(퍼블릭 도메인)에서 **앞 3장 발췌**(각 1,160~7,200 단어) + 각 작품의 Gutenberg 공식 전문 링크. 발췌는 원문 표기를 그대로 보존.
 - **고전 만화**: 1930년 이전 미국(·유럽) 발행 퍼블릭 도메인만. 이미지는 **Wikimedia Commons 공식 썸네일 URL 을 hotlink** (원본 복제·로컬 저장 0 · 36장 전부 HTTP 200 실측) · 각 페이지에 Commons 원본 문서 링크.
-- **아트표지**: 해봄 English Master Edition(`art_covers/final/EN_XXX`) 49종 → 420×630 webp(합 ~1.9MB) + SF 3종은 Wikimedia 초판 표지(퍼블릭 도메인).
+- **아트표지**: 해봄 English Master Edition(`art_covers/final/EN_XXX`) **46종**(EN_003·004·005·006·007·008·009·010 + EN_016~EN_100 중 수록작) → 420×630 webp · SF 3종(The Time Machine / The War of the Worlds / Twenty Thousand Leagues)은 Wikimedia Commons 초판 표지(퍼블릭 도메인). 85권 아트표지 자산 중 v1 수록분 46종을 1:1 연계(나머지 39종은 v2 추가 후보).
 - **해봄 소장용 완결판 연계**: `haebom-books` LIVE 링크 9종(EN_100/098/004/005/006/007/008/009/010 — Payhip $2.99~$3.99)을 작품 카드·뷰어 버튼·광고 슬롯에 연결, 하단에 **LIVE 판매처 10종 스트립**(9 EN + 크티 한국어 1종).
 - 브랜드 표기: 출판사 `해봄`만 사용 · 구 브랜드 평문 0건 · `$0.00` 0건.
 

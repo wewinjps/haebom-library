@@ -76,7 +76,7 @@ python3 tests/e2e.py                       # 47 checks (데스크탑 1280×800 +
 - **고전 만화 6편**: 1930년 이전 미국(및 유럽) 발행 퍼블릭 도메인(Little Nemo 1905~ · Dreams of the Rarebit Fiend 1904~ ·
   Krazy Kat 1913~ · The Yellow Kid 1895~ · Verbeek Upside-Downs 1903~ · Max und Moritz 1865). 이미지는
   Wikimedia Commons **공식 썸네일 URL 을 그대로 불러오기**만 하며 원본을 복제 저장하지 않는다. 각 페이지에 원본 문서 링크 표시.
-- **아트표지 49종**: 해봄 English Master Edition(`EN_001~EN_100`) 아트표지 축소본, SF 3종은 Wikimedia Commons 초판 표지(퍼블릭 도메인).
+- **아트표지 46종 + SF 초판표지 3종**: 해봄 English Master Edition(`EN_001~EN_100`) 아트표지 축소본 46종, SF 3종은 Wikimedia Commons 초판 표지(퍼블릭 도메인).
 - **해봄 소장용 완결판** 구매 링크 10종은 `https://wewinjps.github.io/haebom-books/` 의 LIVE 판매처 그대로 사용.
 
 ## 설정 한 곳으로 켜는 것들
