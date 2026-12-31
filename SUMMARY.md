@@ -17,7 +17,7 @@
 | 수록 40편 이상 (장르별 최소치) | ✅ **55편** — 판타지 8 · 추리 8 · SF 6 · 고딕 8 · 모험 8 · 고전문학 11 · 고전 명작 만화 6 |
 | 유아용(그림동화·아기용) 0건 | ✅ 제외 (E2E 단어 스캔 0건) |
 | 실제 읽을 수 있는 내장 뷰어 | ✅ 소설 49편(Gutenberg 정본 3장씩 ≈4.4~7.2천 단어) + 만화 6편(Commons 썸네일 뷰어) |
-| 첫 1달 무료 + 기부 법적 문구 | ✅ 상단·히어로·안내 카드·푸터에 고지 (E2E 문구 검사 PASS) |
+| 무료 구분 + 기부 법적 문구 | ✅ 단편·고전 만화=상시 무료 전체 공개 / 장편=1편(1장) 무료·2편(2장~) 부분 유료 예정(기부 연계) · 상단·히어로·안내 카드·푸터 고지 (E2E 문구 검사 PASS) |
 | 소액 결제·기부 안전 잠금 | ✅ `donation_micro_fee_enabled:false` → 버튼 `disabled` · “준비 중” |
 | 광고 슬롯(소설 챕터 전환·만화 5면·목록 인피드) | ✅ 배치 9(목록)·1(챕터)·1(만화 5면) · 승인 전 외부 광고 **0건**(자체하우스만) |
 | 매일 대표작 자동 교체 | ✅ KST 날짜 시드 결정론 로테이션 · `?date=2027-01-01`≠`2027-01-02` |
@@ -68,7 +68,7 @@ desktop_home_v1.png · mobile_home_v1.png · reader_ad_slot_v1.png · community_
 ### 스크린샷 4종 (요구 파일명 그대로)
 | 파일 | 내용 |
 |---|---|
-| `desktop_home_v1.png` (1280×800) | 히어로(첫 1달 무료·기부 문구·법적 고지) → 장르 탭 8 → **오늘의 대표작** 히어로 카드 → 검색 → 카드 1행 |
+| `desktop_home_v1.png` (1280×800) | 히어로(단편/장편 무료 구분·기부 문구·법적 고지) → 장르 탭 8 → **오늘의 대표작** 히어로 카드 → 검색 → 카드 1행 |
 | `mobile_home_v1.png` (390×844) | 모바일 홈 · 가로 넘침 0 |
 | `reader_ad_slot_v1.png` (1280×800) | 소설 뷰어: 챕터 전환 광고 슬롯(자체하우스+“승인 후 자동 활성”) → 다음 장 버튼 → 커뮤니티 위젯 |
 | `community_moderation_v1.png` (요소 캡처) | 경고 3/3 · 작성 일시 제한 배너 · 가림 처리 댓글(블러+●●+사유) · 정상 댓글 · 하트 |
@@ -90,7 +90,7 @@ desktop_home_v1.png · mobile_home_v1.png · reader_ad_slot_v1.png · community_
 - **소설 원문**: Project Gutenberg 공개 정본(퍼블릭 도메인)에서 **앞 3장 발췌**(각 1,160~7,200 단어) + 각 작품의 Gutenberg 공식 전문 링크. 발췌는 원문 표기를 그대로 보존.
 - **고전 만화**: 1930년 이전 미국(·유럽) 발행 퍼블릭 도메인만. 이미지는 **Wikimedia Commons 공식 썸네일 URL 을 hotlink** (원본 복제·로컬 저장 0 · 36장 전부 HTTP 200 실측) · 각 페이지에 Commons 원본 문서 링크.
 - **아트표지**: 해봄 English Master Edition(`art_covers/final/EN_XXX`) **46종**(EN_003·004·005·006·007·008·009·010 + EN_016~EN_100 중 수록작) → 420×630 webp · SF 3종(The Time Machine / The War of the Worlds / Twenty Thousand Leagues)은 Wikimedia Commons 초판 표지(퍼블릭 도메인). 85권 아트표지 자산 중 v1 수록분 46종을 1:1 연계(나머지 39종은 v2 추가 후보).
-- **해봄 소장용 완결판 연계**: `haebom-books` LIVE 링크 9종(EN_100/098/004/005/006/007/008/009/010 — Payhip $2.99~$3.99)을 작품 카드·뷰어 버튼·광고 슬롯에 연결, 하단에 **LIVE 판매처 10종 스트립**(9 EN + 크티 한국어 1종).
+- **해봄 소장용 완결판 연계**: `haebom-books` LIVE 링크 12종(EN_100/098/004/005/006/007/008/009/010/096/097/099 — Payhip $2.99~$3.99)을 작품 카드·뷰어 버튼·광고 슬롯에 연결, 하단에 **LIVE 판매처 13종 스트립**(12 EN + 크티 한국어 1종).
 - 브랜드 표기: 출판사 `해봄`만 사용 · 구 브랜드 평문 0건 · `$0.00` 0건.
 
 ---
@@ -105,7 +105,7 @@ desktop_home_v1.png · mobile_home_v1.png · reader_ad_slot_v1.png · community_
 
 ### 5-2. `modules/monetization-slots.js` — 수익화 슬롯 공용 엔진
 - `config/monetization.json` 한 곳에서 `placements`(소설 `novel_chapter_every:1` · 만화 `comic_pages_every:5` · 목록 `list_infeed_every:6`)와 `providers`(adsense/adfit/adpost) 스위치.
-- 승인 전: `enabled:false · approved:false` → **외부 광고 0건** · 자체하우스 배너(해봄 소장용 완결판/허브) + `광고 슬롯 준비 완료 · 승인 후 자동 활성` + `광고 수익은 ㈜선행 연계 전액 기부 예정`.
+- 승인 전: `enabled:false · approved:false` → **외부 광고 0건** · 자체하우스 배너(해봄 소장용 완결판/허브) + `광고 슬롯 준비 완료 · 승인 후 자동 활성` + `운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 전액 기부 예정`.
 - 승인 후: config에 `client/unit`만 채우면 같은 자리에 AdSense `<ins class="adsbygoogle">`/AdFit `<ins class="kakao_ad_area">` 자동 렌더(코드 수정 0).
 - `donation_micro_fee_enabled:false` → 소액 결제·기부 버튼 `disabled` “준비 중”.
 - PICLE 1차 수익화 DB(`picle-monetization-infra-20261231/monetization_db.json`)와 `program_ref`로 연결: AdSense(53)·카카오 애드핏(5)·네이버 애드포스트(0, 검수 보류)·쿠팡 파트너스(3)·네이버 쇼핑 커넥트(1)·링크프라이스(10)·애드픽(11) 상태를 `config`와 안내 카드에 그대로 반영.
@@ -142,8 +142,8 @@ desktop_home_v1.png · mobile_home_v1.png · reader_ad_slot_v1.png · community_
 
 ## 8. 운영 문구 (사이트 곳곳 고정)
 
-- `첫 1달(30일) 무료 전체 이용`
-- `운용: 광고 수익 · 차후 소액 이용료 → ㈜선행 연계 전액 기부 예정`
+- `단편 · 상시 무료 전체 공개` · `장편 · 1편(1장) 무료 · 2편(2장~) 부분 유료 예정(기부 연계)`
+- `운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 전액 기부 예정`
 - `※ 일반 법인(주식회사) 매출 기부 방식이므로 이용자의 연말정산 기부금 소득·세액공제는 적용되지 않습니다.`
 - `가입 0건 · 결제 0원` · `매일 자정(KST) 장르별 대표작 자동 교체` · `광고 슬롯 준비 완료 · 승인 후 자동 활성`
 
@@ -166,3 +166,33 @@ desktop_home_v1.png · mobile_home_v1.png · reader_ad_slot_v1.png · community_
   (예외: `scripts/deploy.sh` 의 git 커밋용 `wewinjps@users.noreply.github.com` — GitHub 공개 noreply 별칭, 개인 이메일 아님)
 - 커뮤니티 저장 항목은 익명 기기ID·닉네임(선택)·본문·시각뿐 (IP·계정·이메일 저장 0).
 - `wewinjps.github.io`·`github.com/wewinjps` 는 기존 공개 GitHub 핸들(링크에 불가피).
+
+---
+
+## 11. v1.1 정정·추가 (2026-12-31 · 대표님 지시 #84419 · #84610)
+
+### 11-1. 문구 정정 2건
+- **기부 문구 반대 오기 정정**: `광고 수익은 ㈜선행 연계 전액 기부 예정` → **`운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 전액 기부 예정`** (원문 #84419: 광고 수익 = 운영비, 차후 소액 이용료 = 전액 기부).
+  - 수정 위치: `config/monetization.json`(`funding.note` · `slot_labels.donated` · house ad body) · `modules/monetization-slots.js`(fallback) · `index.html`(meta description · footer) · `README.md` · `docs/MODULES.md` · 이 문서.
+- **종수 갱신 `10종` → `13종`**: `config/monetization.json` house ad(`haebom-hub-all-titles` body·cta) · `assets/js/app.js` about(해봄 클래식 허브 13종 LIVE) · `README.md`. 이에 맞춰 `data/catalog.json hub_titles` 를 **10→13줄**로 늘리고(EN_096 The Hunchback of Notre-Dame · EN_097 The Three Musketeers · EN_099 Wuthering Heights — Payhip $3.99 LIVE 링크), 해당 3작품에 `edition` 링크를 연결했습니다.
+
+### 11-2. 30일 무료 체험 문구 전면 삭제 → 단편/장편 이원화
+- `data/catalog.json works[].format` 신설: **`short` 22편**(단편·단편선집 16 + 고전 만화 6) / **`long` 33편**(장편·중편 소설). 분류 기준: 단편선집·단품 단편·만화 1화 = `short`, 단일 서사 소설(중편 포함) = `long`.
+- 카드 배지: `단편 무료` / `장편 1편 무료·2편~ 기부유료` (`data-format` 속성 · `.card__format`). 오늘의 대표작·히어로·안내 카드의 문구도 같은 기준으로 갱신.
+- `config.access.short`: `단편 · 상시 무료 전체 공개` · `config.access.long`: `장편 · 1편(1장) 무료 · 2편(2장~) 부분 유료 예정(기부 연계)`.
+- 장편 2장~ 진입 시 `paid-notice` 배너 — `장편 2편부터는 차후 소액 기부 유료 전환 예정 — ㈜선행 설립·법무 확인 후 개통 (현재 열람 가능 / 미리보기 안내)`. `donation_micro_fee_enabled:false` 상태에서는 **내용을 막지 않고 그대로 열람**(오픈 전 무료 열람 유지, `data-paywall=preview`). 단편 2장~에는 배너 없음.
+
+### 11-3. 자체 자율 모금함 「해봄 도서·나눔 모금함」
+- `config.donation_box` + `HaebomMonetization.createDonationBox()` — **홈(작품 목록 아래·이용 안내 위)과 리더 하단**에 자동 장착(글래스·`data-testid=fundbox`).
+- 구성: 배지 `자발적 나눔` · 제목 `해봄 도서·나눔 모금함` · `책 무료로 읽고 성의껏` · 금액 칩 `1,000 / 3,000 / 5,000` + `자유 금액` 입력 · 진행 게이지(`progressbar` 0원 / 1차 목표 500만 원, 0%) · `투명 공개` 안내 · 법적 고지 2종.
+- **결제·기부 실집행 잠금**: 버튼 `disabled` “준비 중 — ㈜선행 설립·기부금품법 등록 요건 확인 후 개통”. 금액 칩은 `aria-pressed` 표시만 바꿁으며 결제 요청 0건. `donation_box.unlocked_url` 을 채우기 전에는 열리지 않습니다.
+- 법적 고지: ① 반대급부 없는 자율 모금은 연 1,000만 원 이상 모집 시 기부금품법 사전 등록 대상 ② 일반 법인(주식회사) 매출 기부 방식이므로 이용자의 연말정산 기부금 소득·세액공제 불가.
+
+### 11-4. 공유 서버 안전 점검 (변경 없음)
+- Railway 임시 백엔드 `https://donjul-scanner-api-production-2cbc4933.up.railway.app/api/martpop/health` → **HTTP 200** · `build:martpop-2026-12-31a` · `store:{backend:postgres, ok:true}` (읽기만). 같은 주소 `/api/community/health` → 404(Blueprint 미장착) · `/api/lock` → `locked:false` · `/api/quota` → `enabled:true, count:0/50`.
+- **판단: `donjul-api` 무변경 유지.** ① `haebom_community_api.py` 는 SQLite 파일 저장이라 Railway 컨테이너 휘발성 디스크에서는 재배포마다 데이터가 사라짐(donjul-api 운영 저장소는 PostgreSQL) ② `app.py` 의 잠금·인원제한 우회 목록 2곳을 손대야 해 v3.7 무변경 보장 어려움 ③ main push → Railway 자동배포가 라이브 마트팝 v3.7 백엔드에 즉시 반영됨 ④ `haebom-library` E2E 가 로컬 모드를 전제하고 테스트 댓글이 실공유 DB에 쓰여짐 ⑤ Render `donjul-api.onrender.com` 은 오늘 503(2027-01-01 09:00 리셋 예정).
+- 따라서 `config/community.json api_base` 는 그대로 두고, 사이트는 정직한 **로컬 체험 모드**로 동작합니다.
+
+### 11-5. 검증
+- Playwright E2E **65 checks · 65 PASS · 0 FAIL** (로컬 127.0.0.1:8790 · 1280×800 + 390×844) · pageerror 0 · 모바일 가로 넘침 0.
+- 스크린샷 4종 재촬영(문구 변경 반영): `desktop_home_v1.png` · `mobile_home_v1.png` · `reader_ad_slot_v1.png` · `community_moderation_v1.png`.

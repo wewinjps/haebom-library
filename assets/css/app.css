@@ -154,6 +154,8 @@ button { font-family: inherit; }
 .pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 11px; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; }
 .pill--gold { background: var(--gold); color: #10241c; }
 .pill--ghost { border: 1px solid var(--line); color: var(--gold-hi); background: rgba(214, 184, 126, .06); font-weight: 700; }
+.pill--access { border: 1px solid var(--line-strong); color: #ffe9b8; background: rgba(214, 184, 126, .1); font-weight: 700; letter-spacing: .01em; }
+.pill--access-short { border-color: rgba(143, 214, 168, .55); color: #d9f3e2; background: rgba(143, 214, 168, .1); }
 .feature__genre { font-size: 12px; font-weight: 700; color: var(--gold-hi); letter-spacing: .08em; }
 .feature__date { font-size: 12px; color: var(--muted); }
 .feature__title { margin: 0; font-family: var(--serif); font-size: clamp(24px, 2.9vw, 32px); line-height: 1.08; letter-spacing: -.01em; color: var(--cream); overflow-wrap: anywhere; }
@@ -218,6 +220,9 @@ button { font-family: inherit; }
 .card__read { color: var(--gold-hi); font-weight: 800; font-size: 12px; }
 .card__tag { border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; color: var(--gold); font-weight: 700; white-space: nowrap; }
 .card__tag--buy { color: #ffefc4; border-color: var(--line-strong); background: rgba(214,184,126,.1); }
+.card__format { align-self: flex-start; font-size: 10.5px; font-weight: 800; letter-spacing: .01em; border-radius: 999px; padding: 1px 8px; margin-top: 1px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.card__format--short { color: #d9f3e2; border: 1px solid rgba(143, 214, 168, .55); background: rgba(143, 214, 168, .1); }
+.card__format--long { color: #ffe9b8; border: 1px solid var(--line-strong); background: rgba(214, 184, 126, .12); }
 
 .empty-state { grid-column: 1 / -1; border: 1px dashed var(--line); border-radius: var(--radius); padding: 34px 18px; text-align: center; color: var(--muted); }
 
@@ -265,6 +270,29 @@ button { font-family: inherit; }
 .donate-btn.is-on { cursor: pointer; background: var(--gold); color: #10241c; border-color: var(--gold-hi); }
 .donation-note { margin: 0; font-size: 12px; color: var(--dim); flex: 1 1 240px; }
 
+/* 해봄 도서·나눔 모금함 (자발적 자율 모금 · 결제 집행 잠금) */
+.fundbox { margin: 22px 0 6px; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 18px; background: linear-gradient(180deg, rgba(214, 184, 126, .1), rgba(255, 255, 255, .02)); }
+.fundbox__head { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.fundbox__badge { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: #10241c; background: var(--gold); border-radius: 999px; padding: 4px 10px; letter-spacing: .04em; }
+.fundbox__heading { min-width: 0; }
+.fundbox__title { margin: 0; font-family: var(--serif); font-size: 22px; line-height: 1.2; color: var(--cream); }
+.fundbox__tagline { margin: 2px 0 0; font-size: 13px; font-weight: 700; color: var(--gold-hi); }
+.fundbox__desc { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); }
+.fundbox__chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
+.fundbox__chip { border: 1px solid var(--line-strong); border-radius: 999px; padding: 8px 15px; font-size: 13px; font-weight: 800; color: var(--gold-hi); background: rgba(0, 0, 0, .25); cursor: pointer; }
+.fundbox__chip.is-on { background: var(--gold); color: #10241c; border-color: var(--gold-hi); }
+.fundbox__custom { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); border: 1px dashed var(--line); border-radius: 999px; padding: 4px 10px 4px 12px; }
+.fundbox__input { width: 120px; max-width: 100%; border: 1px solid var(--line); border-radius: 999px; background: rgba(0, 0, 0, .3); color: var(--cream); padding: 5px 10px; font-size: 13px; }
+.fundbox__progress { margin: 14px 0 0; }
+.fundbox__bar { height: 10px; border-radius: 999px; border: 1px solid var(--line); background: rgba(0, 0, 0, .35); overflow: hidden; }
+.fundbox__fill { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--gold-hi)); }
+.fundbox__prog-text { margin: 6px 0 0; font-size: 12.5px; font-weight: 700; color: var(--gold-hi); }
+.fundbox__note { margin: 4px 0 0; font-size: 12px; color: var(--dim); }
+.fundbox__pay { display: block; width: 100%; margin: 13px 0 0; border-radius: 999px; border: 1px solid var(--line); padding: 11px 16px; font-size: 13px; font-weight: 800; color: var(--muted); background: rgba(255, 255, 255, .05); cursor: not-allowed; text-align: center; white-space: normal; }
+.fundbox__pay.is-on { background: var(--gold); color: #10241c; border-color: var(--gold-hi); cursor: pointer; }
+.fundbox__transparency { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+.fundbox__legal { margin: 8px 0 0; padding: 0 0 0 2px; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--dim); }
+
 /* 해봄 소장용 완결판 LIVE 스트립 */
 .hub { border-top: 1px solid var(--line); padding: 24px 0 10px; margin-top: 22px; }
 .hub h2 { margin: 0 0 4px; font-family: var(--serif); font-size: 24px; }
@@ -306,6 +334,8 @@ button { font-family: inherit; }
 .reader__text p { margin: 0 0 1.05em; overflow-wrap: anywhere; }
 .reader__text p:first-of-type::first-letter { font-size: 1.06em; }
 .reader__note { margin: 16px 0 0; padding: 10px 12px; border-left: 3px solid var(--gold); background: rgba(214,184,126,.08); font-family: var(--sans); font-size: 12.5px; color: var(--muted); }
+.paid-notice { margin: 14px 0 0; padding: 11px 13px; border: 1px solid var(--line-strong); border-left: 3px solid var(--gold); border-radius: var(--radius-sm); background: rgba(214, 184, 126, .1); font-family: var(--sans); font-size: 13px; line-height: 1.5; color: #ffe9b8; }
+.paid-notice b { color: var(--gold-hi); }
 
 .reader__nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 16px 0 26px; }
 .reader__nav .btn { flex: 1 1 auto; }
@@ -403,6 +433,9 @@ button { font-family: inherit; }
   .comment-form__row--submit { flex-direction: column; align-items: stretch; }
   .comment-submit { width: 100%; }
   .comic-page { padding: 6px; }
+  .fundbox { padding: 14px; }
+  .fundbox__title { font-size: 19px; }
+  .fundbox__input { width: 96px; }
 }
 @media (max-width: 380px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }

@@ -65,10 +65,47 @@ def main():
         infeed = pg.eval_on_selector_all("#grid .ad-slot--list_infeed", "els => els.length")
         check("desktop: 목록 인피드 광고 슬롯(6편마다)", infeed == 9, infeed)
         body_text = pg.inner_text("body")
-        check("문구: 첫 1달(30일) 무료 전체 이용", "첫 1달(30일) 무료 전체 이용" in body_text)
-        check("문구: ㈜선행 연계 전액 기부 예정", "㈜선행 연계 전액 기부 예정" in body_text)
+        html_src = pg.content()
+        check("문구: 1달·30일 무료 체험 문구 0건(HTML 전체)", ("1달" not in html_src and "30일" not in html_src) and ("1달" not in body_text and "30일" not in body_text))
+        check("문구: 단편=상시 무료 전체 공개 · 장편=1편(1장) 무료 · 2편(2장~) 부분 유료 예정(기부 연계)",
+              "상시 무료 전체 공개" in body_text and "1편(1장) 무료 · 2편(2장~) 부분 유료 예정(기부 연계)" in body_text)
+        check("문구: 기부 표준 문구(운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 전액 기부 예정)",
+              "운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 전액 기부 예정" in body_text)
+        check("문구: 반대 오기 0건(광고 수익은 … 전액 기부)", "광고 수익은 ㈜선행 연계 전액 기부 예정" not in body_text)
+        check("문구: 13종 LIVE · 10종 0건", "13종" in body_text and "10종" not in body_text)
         check("문구: 기부금 세액공제 미적용 고지", "일반 법인(주식회사) 매출 기부 방식이므로 이용자의 연말정산 기부금 소득·세액공제는 적용되지 않습니다" in body_text)
         check("문구: 광고 슬롯 준비(승인 후 자동 활성)", "승인 후 자동 활성" in body_text)
+
+        shorts = pg.eval_on_selector_all('#grid .card[data-format="short"]', "els => els.length")
+        longs = pg.eval_on_selector_all('#grid .card[data-format="long"]', "els => els.length")
+        check("카드 data-format: 단편 22 · 장편 33 = 55", shorts == 22 and longs == 33 and shorts + longs == 55, (shorts, longs))
+        sb = set(pg.eval_on_selector_all('#grid .card[data-format="short"] .card__format', "els => els.map(e => e.textContent)"))
+        lb = set(pg.eval_on_selector_all('#grid .card[data-format="long"] .card__format', "els => els.map(e => e.textContent)"))
+        check("카드 배지: '단편 무료' / '장편 1편 무료·2편~ 기부유료'", sb == {"단편 무료"} and lb == {"장편 1편 무료·2편~ 기부유료"}, (sorted(sb), sorted(lb)))
+
+        fb = pg.eval_on_selector("[data-testid=fundbox]", """e => ({
+            title: e.querySelector('.fundbox__title').textContent,
+            tagline: e.querySelector('.fundbox__tagline').textContent,
+            chips: Array.from(e.querySelectorAll('.fundbox__chip')).map(b => b.textContent),
+            hasCustom: !!e.querySelector('[data-testid=fundbox-custom]'),
+            locked: e.getAttribute('data-donation-locked'),
+            pay: (() => { const b = e.querySelector('[data-testid=fundbox-pay]'); return {tag: b.tagName, disabled: b.disabled, text: b.textContent}; })(),
+            bar: (() => { const b = e.querySelector('.fundbox__bar'); return {role: b.getAttribute('role'), now: b.getAttribute('aria-valuenow'), max: b.getAttribute('aria-valuemax')}; })(),
+            text: e.innerText
+        })""")
+        check("모금함 카드: 「해봄 도서·나눔 모금함」 · '책 무료로 읽고 성의껏'", fb["title"] == "해봄 도서·나눔 모금함" and fb["tagline"] == "책 무료로 읽고 성의껏", (fb["title"], fb["tagline"]))
+        check("모금함 금액 칩: 1,000원 · 3,000원 · 5,000원 + 자유 금액 입력", fb["chips"] == ["1,000원", "3,000원", "5,000원"] and fb["hasCustom"], fb["chips"])
+        check("모금함: 진행 게이지(progressbar · 0원 / 목표) · 투명 공개 안내", fb["bar"]["role"] == "progressbar" and fb["bar"]["now"] == "0" and "투명 공개" in fb["text"], fb["bar"])
+        check("모금함: 결제 버튼 잠금 고정(disabled · '준비 중 — ㈜선행 설립·기부금품법 등록 요건 확인 후 개통')",
+              fb["locked"] == "true" and fb["pay"]["tag"] == "BUTTON" and fb["pay"]["disabled"] and "준비 중" in fb["pay"]["text"] and "기부금품법" in fb["pay"]["text"], fb["pay"])
+        check("모금함: 법적 고지 2종(기부금품법 사전 등록 대상 · 연말정산 세액공제 불가)",
+              "연 1,000만 원 이상 모집 시 기부금품법 사전 등록 대상" in fb["text"] and "세액공제는 적용되지 않습니다" in fb["text"])
+        pg.click('.fundbox__chip[data-amount="3000"]')
+        pg.wait_for_timeout(120)
+        chip_on = pg.eval_on_selector('.fundbox__chip[data-amount="3000"]', "e => e.getAttribute('aria-pressed')")
+        check("모금함: 금액 칩 선택 표시(aria-pressed) — 결제 요청 0건", chip_on == "true")
+        pg.evaluate("window.scrollTo(0, 0)")
+        pg.wait_for_timeout(200)
         pg.screenshot(path=os.path.join(OUT, "desktop_home_v1.png"))
 
         # donation switch locked
@@ -159,6 +196,8 @@ def main():
         ch_title = pg.inner_text(".reader__text .chapter-title")
         n_paras = pg.eval_on_selector_all(".reader__text p", "els => els.length")
         check("뷰어: 앨리스 1장 렌더", "Rabbit-Hole" in ch_title and n_paras > 10, (ch_title, n_paras))
+        check("뷰어: 장편 1장(첫 장)에는 유료 전환 안내 배너 없음", pg.eval_on_selector_all('[data-testid="paid-notice"]', "els => els.length") == 0)
+        check("뷰어 하단 모금함 카드 1개", pg.eval_on_selector_all('.reader [data-testid="fundbox"]', "els => els.length") == 1)
         ch_ad = pg.eval_on_selector_all('.reader .ad-slot[data-ad-placement="novel_chapter"]', "els => els.length")
         check("뷰어: 챕터 전환 광고 슬롯 1개", ch_ad == 1, ch_ad)
         ad_state = pg.eval_on_selector('.reader .ad-slot', "e => e.dataset.adState")
@@ -168,6 +207,10 @@ def main():
         pg.wait_for_timeout(600)
         ch_title2 = pg.inner_text(".reader__text .chapter-title")
         check("뷰어: 다음 장 이동", "Pool of Tears" in ch_title2, ch_title2)
+        notice = pg.eval_on_selector('[data-testid="paid-notice"]', "e => ({txt: e.innerText, ch: e.dataset.chapter})")
+        check("장편 2장: 유료 전환 예정 안내 배너(차후 소액 기부 유료 · ㈜선행 설립·법무 확인 후 개통 · 현재 열람 가능)",
+              "장편 2편부터는 차후 소액 기부 유료 전환 예정" in notice["txt"] and "현재 열람 가능" in notice["txt"] and notice["ch"] == "2", notice)
+        check("장편 2장: 내용을 막지 않고 그대로 열람 가능", pg.eval_on_selector_all('.reader__text p', "els => els.length") > 5)
 
         # reader_ad_slot 스크린샷: 광고 슬롯이 화면에 오도록 즉시 스크롤 (smooth scroll 끄고)
         pg.evaluate("""() => {
@@ -295,6 +338,13 @@ def main():
         # 모바일 커뮤니티 위젯 존재
         m_comm = mpg.eval_on_selector_all('[data-testid="community"]', "els => els.length")
         check("mobile: 커뮤니티 위젯 마운트", m_comm == 1, m_comm)
+        mpg.goto(BASE + "#/read/sherlock/1", wait_until="load")
+        mpg.wait_for_selector(".reader__text", timeout=20000)
+        mpg.wait_for_timeout(400)
+        check("단편(셜록) 2장: 유료 안내 배너 없음(상시 무료 전체 공개)", mpg.eval_on_selector_all('[data-testid="paid-notice"]', "els => els.length") == 0)
+        check("mobile: 뷰어 하단 모금함 카드 존재", mpg.eval_on_selector_all('.reader [data-testid="fundbox"]', "els => els.length") == 1)
+        mov = mpg.evaluate("() => ({sw: document.documentElement.scrollWidth, iw: window.innerWidth})")
+        check("mobile(390): 가로 넘침 0 (모금함 포함 뷰어)", mov["sw"] <= mov["iw"] + 1, mov)
         mctx.close()
 
         browser.close()

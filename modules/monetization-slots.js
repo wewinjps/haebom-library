@@ -196,9 +196,122 @@
 
     slot.appendChild(body);
 
-    var foot = el("div", "ad-slot__foot", labels.donated || "광고 수익은 ㈜선행 연계 전액 기부 예정");
+    var foot = el("div", "ad-slot__foot", labels.donated || "운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 전액 기부 예정");
     slot.appendChild(foot);
     return slot;
+  }
+
+  function fmtWon(n) { return (Number(n) || 0).toLocaleString("ko-KR"); }
+
+  /**
+   * 「해봄 도서·나눔 모금함」 자발적 자율 모금 카드(공용 모듈).
+   * config.donation_box 한 곳으로 문구·금액 칩·목표·법적 고지를 바꾼다.
+   * · 실제 결제·기부 집행은 잠금: config.donation_box.unlocked_url 이 비어 있으면 버튼은 항상 disabled.
+   * · 선택한 금액 칩은 화면 표시만 바꾸며 어떤 결제 요청도 보내지 않는다.
+   */
+  function createDonationBox() {
+    var d = (CFG && CFG.donation_box) || {};
+    if (d.enabled === false) return null;
+    var unlocked = !!d.unlocked_url;
+
+    var box = el("section", "fundbox");
+    box.setAttribute("data-testid", "fundbox");
+    box.setAttribute("data-donation-locked", unlocked ? "false" : "true");
+    box.setAttribute("aria-label", d.title || "해봄 도서·나눔 모금함");
+
+    var head = el("div", "fundbox__head");
+    head.appendChild(el("span", "fundbox__badge", d.badge || "자발적 나눔"));
+    var ht = el("div", "fundbox__heading");
+    ht.appendChild(el("h3", "fundbox__title", d.title || "해봄 도서·나눔 모금함"));
+    ht.appendChild(el("p", "fundbox__tagline", d.tagline || "책 무료로 읽고 성의껏"));
+    head.appendChild(ht);
+    box.appendChild(head);
+
+    if (d.desc) box.appendChild(el("p", "fundbox__desc", d.desc));
+
+    var chips = el("div", "fundbox__chips");
+    chips.setAttribute("role", "group");
+    chips.setAttribute("aria-label", "참여 금액 선택 (결제 아님 · 개통 전)");
+    var amounts = (Object.prototype.toString.call(d.amounts_krw) === "[object Array]" && d.amounts_krw.length)
+      ? d.amounts_krw : [1000, 3000, 5000];
+    var buttons = [], customInput = null;
+    function clearSelected() {
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute("aria-pressed", "false");
+        buttons[i].classList.remove("is-on");
+      }
+    }
+    amounts.forEach(function (amt) {
+      var b = el("button", "fundbox__chip", fmtWon(amt) + "원");
+      b.type = "button";
+      b.setAttribute("data-amount", String(amt));
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () {
+        var on = b.getAttribute("aria-pressed") === "true";
+        clearSelected();
+        if (!on) { b.setAttribute("aria-pressed", "true"); b.classList.add("is-on"); }
+        if (customInput) customInput.value = "";
+      });
+      buttons.push(b);
+      chips.appendChild(b);
+    });
+    var customWrap = el("label", "fundbox__custom");
+    customWrap.appendChild(el("span", "fundbox__custom-label", d.custom_label || "자유 금액"));
+    customInput = document.createElement("input");
+    customInput.type = "number";
+    customInput.min = "1";
+    customInput.step = "100";
+    customInput.inputMode = "numeric";
+    customInput.className = "fundbox__input";
+    customInput.setAttribute("data-testid", "fundbox-custom");
+    customInput.setAttribute("placeholder", "직접 입력 (원)");
+    customInput.setAttribute("aria-label", "자유 금액 (원)");
+    customInput.addEventListener("input", function () { if (customInput.value) clearSelected(); });
+    customWrap.appendChild(customInput);
+    chips.appendChild(customWrap);
+    box.appendChild(chips);
+
+    var goal = Math.max(1, parseInt(d.goal_krw, 10) || 5000000);
+    var raised = Math.max(0, parseInt(d.raised_krw, 10) || 0);
+    var pct = Math.min(100, Math.round((raised / goal) * 1000) / 10);
+    var prog = el("div", "fundbox__progress");
+    var bar = el("div", "fundbox__bar");
+    bar.setAttribute("role", "progressbar");
+    bar.setAttribute("aria-valuemin", "0");
+    bar.setAttribute("aria-valuemax", String(goal));
+    bar.setAttribute("aria-valuenow", String(raised));
+    bar.setAttribute("aria-label", "모금 진행 (투명 공개)");
+    var fill = el("span", "fundbox__fill");
+    fill.style.width = pct + "%";
+    bar.appendChild(fill);
+    prog.appendChild(bar);
+    prog.appendChild(el("p", "fundbox__prog-text",
+      "모금 현황 " + fmtWon(raised) + "원 / " + (d.goal_label || ("목표 " + fmtWon(goal) + "원")) + " (" + pct + "%)"));
+    if (d.progress_note) prog.appendChild(el("p", "fundbox__note", d.progress_note));
+    box.appendChild(prog);
+
+    var cta;
+    if (!unlocked) {
+      cta = el("button", "fundbox__pay", d.cta_locked || "준비 중 — ㈜선행 설립·기부금품법 등록 요건 확인 후 개통");
+      cta.type = "button";
+      cta.disabled = true;
+      cta.setAttribute("aria-disabled", "true");
+    } else {
+      cta = el("a", "fundbox__pay is-on", d.cta_label || "모금함 참여하기");
+      cta.href = safeUrl(d.unlocked_url);
+      if (isExternal(d.unlocked_url)) { cta.target = "_blank"; cta.rel = "noopener"; }
+    }
+    cta.setAttribute("data-testid", "fundbox-pay");
+    box.appendChild(cta);
+
+    if (d.transparency) box.appendChild(el("p", "fundbox__transparency", d.transparency));
+
+    var legal = el("ul", "fundbox__legal");
+    var notes = (Object.prototype.toString.call(d.legal_notes) === "[object Array]") ? d.legal_notes : [];
+    for (var i = 0; i < notes.length; i++) legal.appendChild(el("li", "", notes[i]));
+    if (legal.childNodes.length) box.appendChild(legal);
+
+    return box;
   }
 
   /**
@@ -243,6 +356,7 @@
     providerSummary: providerSummary,
     houseAdFor: houseAdFor,
     createSlot: createSlot,
+    createDonationBox: createDonationBox,
     renderDonation: renderDonation
   };
 });

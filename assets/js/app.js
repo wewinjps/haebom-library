@@ -37,6 +37,38 @@
   function fmtKRW(n) { return Number(n || 0).toLocaleString("ko-KR"); }
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
 
+  // ── 접근 정책: 단편 = 상시 무료 전체 공개 / 장편 = 1편(1장) 무료 · 2편(2장~) 부분 유료 예정(기부 연계)
+  function workFormat(w) { return w && w.format === "long" ? "long" : "short"; }
+  function accessCfg(fmt) {
+    var a = (S.monet && S.monet.access) || {};
+    return a[fmt === "long" ? "long" : "short"] || {};
+  }
+  function accessLabel(w) {
+    var a = accessCfg(workFormat(w));
+    return a.label || (workFormat(w) === "long"
+      ? "1편(1장) 무료 · 2편(2장~) 부분 유료 예정(기부 연계)" : "상시 무료 전체 공개");
+  }
+  function accessBadge(w) {
+    var a = accessCfg(workFormat(w));
+    return a.badge || (workFormat(w) === "long" ? "장편 1편 무료·2편~ 기부유료" : "단편 무료");
+  }
+  function mountDonationBox(container) {
+    if (!container) return;
+    var box = HaebomMonetization.createDonationBox();
+    if (box) container.appendChild(box);
+    else if (container.parentNode) container.parentNode.removeChild(container);
+  }
+  function paidNoticeHtml(w, idx) {
+    if (workFormat(w) !== "long" || idx < 1) return "";
+    var a = accessCfg("long");
+    var enabled = !!(S.monet && S.monet.donation_micro_fee_enabled);
+    var msg = enabled
+      ? (a.paid_notice_enabled || "장편 2편부터는 소액 기부 유료 전환 예정 — 결제 개통 전이라 지금도 열람할 수 있습니다 (미리보기 안내)")
+      : (a.paid_notice || "장편 2편부터는 차후 소액 기부 유료 전환 예정 — ㈜선행 설립·법무 확인 후 개통 (현재 열람 가능 / 미리보기 안내)");
+    return '<aside class="paid-notice" data-testid="paid-notice" data-format="long" data-chapter="' + (idx + 1) + '" role="note">' +
+      '<b>유료 전환 예정 안내</b> · ' + esc(msg) + '</aside>';
+  }
+
   // ───────────────────────── boot ─────────────────────────
   function boot() {
     var qs = new URLSearchParams(location.search);
@@ -129,7 +161,7 @@
   function heroHtml() {
     var c = S.catalog;
     var total = c.works.length;
-    var free = (S.monet.free_window && S.monet.free_window.label) || "첫 1달(30일) 무료 전체 이용";
+    var aShort = accessCfg("short"), aLong = accessCfg("long");
     var funding = (S.monet.funding && S.monet.funding.note) || "";
     var legal = (S.monet.funding && S.monet.funding.legal_disclaimer) || "";
     return '<section class="hero" aria-label="소개">' +
@@ -137,7 +169,8 @@
       '<h1>해봄 <em>명작 만화·소설방</em></h1>' +
       '<p class="hero__lede">저작권료 0원, 퍼블릭 도메인 명작만 모았습니다. 판타지·추리·SF·고딕·모험·고전문학·고전 만화 ' + total + '편을 읽고, 하트와 한 줄 서평을 남기세요.</p>' +
       '<ul class="hero__chips">' +
-        '<li><b>' + esc(free) + '</b></li>' +
+        '<li><b>단편</b> · ' + esc(aShort.label || "상시 무료 전체 공개") + '</li>' +
+        '<li><b>장편</b> · ' + esc(aLong.label || "1편(1장) 무료 · 2편(2장~) 부분 유료 예정(기부 연계)") + '</li>' +
         '<li>' + esc(funding) + '</li>' +
         '<li>가입 0건 · 결제 0원</li>' +
         '<li>매일 자정(KST) 장르별 대표작 자동 교체</li>' +
@@ -187,15 +220,16 @@
       '<div class="feature__body">' +
         '<div class="feature__kicker">' +
           '<span class="pill pill--gold">오늘의 대표작</span>' +
+          '<span class="pill pill--access pill--access-' + workFormat(w) + '" data-format="' + workFormat(w) + '">' + esc(accessBadge(w)) + '</span>' +
           '<span class="feature__genre">' + esc(g.label) + '</span>' +
           '<span class="feature__date">· ' + esc(S.dateKey) + ' (KST)' + (isPreview ? ' · 미리보기' : '') + '</span>' +
         '</div>' +
         '<h2 class="feature__title">' + esc(w.title) + '</h2>' +
         '<p class="feature__ko">' + esc(w.title_ko) + '</p>' +
-        '<p class="feature__byline">' + esc(w.author) + ' · ' + esc(w.year) + ' · ' + (w.kind === "comic" ? "고전 만화 " + w.pages + "면" : "무료 발췌 " + w.chapters + "장") + '</p>' +
+        '<p class="feature__byline">' + esc(w.author) + ' · ' + esc(w.year) + ' · ' + (w.kind === "comic" ? "고전 만화 " + w.pages + "면" : esc(accessLabel(w))) + '</p>' +
         '<p class="feature__blurb">' + esc(w.blurb) + '</p>' +
         '<div class="feature__actions">' +
-          '<a class="btn btn--gold" href="#/read/' + esc(w.id) + '">지금 무료로 읽기 →</a>' +
+          '<a class="btn btn--gold" href="#/read/' + esc(w.id) + '">' + (workFormat(w) === "long" ? '1편 무료로 읽기 →' : '지금 무료로 읽기 →') + '</a>' +
           editionLink(w, "btn btn--ghost") +
         '</div>' +
         '<p class="feature__note">매일 자정(KST) 자동 교체 · 다음 교체까지 <b data-countdown>' + countdownText() + '</b>' +
@@ -217,19 +251,21 @@
   }
 
   function cardHtml(w) {
+    var fmt = workFormat(w);
     var tag = "";
     if (w.kind === "comic") tag = '<span class="card__tag">' + w.pages + '면</span>';
     else if (w.edition) tag = '<span class="card__tag card__tag--buy">소장판 ' + esc(w.edition.price) + '</span>';
-    else tag = '<span class="card__tag">' + w.chapters + '장 발췌</span>';
+    else tag = '<span class="card__tag">' + w.chapters + '장 수록</span>';
     var fit = w.kind === "comic" ? " is-contain" : "";
-    return '<article class="card" data-id="' + esc(w.id) + '" data-genre="' + esc(w.genre) + '" data-kind="' + esc(w.kind) + '">' +
-      '<a class="card__cover' + fit + '" href="#/read/' + esc(w.id) + '" aria-label="' + esc(w.title) + ' 무료로 읽기">' +
+    return '<article class="card" data-id="' + esc(w.id) + '" data-genre="' + esc(w.genre) + '" data-kind="' + esc(w.kind) + '" data-format="' + fmt + '">' +
+      '<a class="card__cover' + fit + '" href="#/read/' + esc(w.id) + '" aria-label="' + esc(w.title) + ' 읽기">' +
         '<img src="' + esc(w.cover) + '" alt="' + esc(w.title) + ' 표지" loading="lazy">' +
         '<span class="card__badge">' + esc(genreLabel(w.genre)) + '</span>' +
       '</a>' +
       '<div class="card__body">' +
         '<h3 class="card__title"><a href="#/read/' + esc(w.id) + '">' + esc(w.title) + '</a></h3>' +
         '<p class="card__ko">' + esc(w.title_ko) + '</p>' +
+        '<span class="card__format card__format--' + fmt + '">' + esc(accessBadge(w)) + '</span>' +
         '<p class="card__meta">' + esc(w.author) + ' · ' + esc(w.year) + '</p>' +
         '<div class="card__foot">' + tag + '<a class="card__read" href="#/read/' + esc(w.id) + '">읽기 →</a></div>' +
       '</div>' +
@@ -261,8 +297,7 @@
 
   function aboutHtml() {
     var m = S.monet;
-    var free = (m.free_window && m.free_window.label) || "첫 1달(30일) 무료 전체 이용";
-    var freeSub = (m.free_window && m.free_window.sub) || "";
+    var aShort = accessCfg("short"), aLong = accessCfg("long");
     var funding = (m.funding && m.funding.note) || "";
     var legal = (m.funding && m.funding.legal_disclaimer) || "";
     var ps = HaebomMonetization.providerSummary();
@@ -273,8 +308,10 @@
       '<h2>이용 안내 · 운영 원칙</h2>' +
       '<div class="about__grid">' +
         '<div class="about__card">' +
-          '<h3>' + esc(free) + '</h3>' +
-          '<p>' + esc(freeSub) + '</p>' +
+          '<h3>단편 · ' + esc(aShort.label || "상시 무료 전체 공개") + '</h3>' +
+          '<p>' + esc(aShort.note || "") + '</p>' +
+          '<h3 style="margin-top:10px">장편 · ' + esc(aLong.label || "1편(1장) 무료 · 2편(2장~) 부분 유료 예정(기부 연계)") + '</h3>' +
+          '<p>' + esc(aLong.note || "") + '</p>' +
           '<p class="about__legal">' + esc(legal) + '</p>' +
         '</div>' +
         '<div class="about__card">' +
@@ -291,7 +328,7 @@
         '<div class="about__card">' +
           '<h3>해봄 소장용 완결판 ($2.99~$3.99)</h3>' +
           '<p>해봄이 새로 편집·해설한 PDF 완역판은 아래 LIVE 판매처에서 바로 소장할 수 있습니다. 무료 발췌 너머의 전체 본문과 해설이 담겨 있습니다.</p>' +
-          '<p><a href="' + HUB_URL + '" target="_blank" rel="noopener">해봄 클래식 허브(10종 LIVE) ↗</a></p>' +
+          '<p><a href="' + HUB_URL + '" target="_blank" rel="noopener">해봄 클래식 허브(13종 LIVE) ↗</a></p>' +
         '</div>' +
       '</div>' +
     '</section>';
@@ -318,9 +355,11 @@
     var works = filteredWorks();
     document.title = "해봄 명작 만화·소설방 — 무료 퍼블릭 도메인 클래식 " + cat.works.length + "편";
     VIEW.innerHTML = heroHtml() + genresHtml() + featureHtml() + toolbarHtml(works.length) +
-      '<section class="grid" id="grid" aria-label="작품 목록"></section>' + aboutHtml() + hubHtml();
+      '<section class="grid" id="grid" aria-label="작품 목록"></section>' +
+      '<div id="fundbox-mount"></div>' + aboutHtml() + hubHtml();
 
     fillGrid(works);
+    mountDonationBox(document.getElementById("fundbox-mount"));
     HaebomMonetization.renderDonation(document.getElementById("donation-mount"));
 
     // 이벤트
@@ -373,7 +412,8 @@
     var idx = Math.max(0, Math.min(chs.length - 1, chapter));
     var c = chs[idx];
     var tabs = chs.map(function (ch, i) {
-      return '<button type="button" class="chapter-tab" role="tab" data-ch="' + i + '" aria-current="' + (i === idx ? "true" : "false") + '">' +
+      var tip = (workFormat(w) === "long" && i >= 1) ? ' title="장편 2편(2장~) — 부분 유료 예정(현재 열람 가능)"' : '';
+      return '<button type="button" class="chapter-tab" role="tab" data-ch="' + i + '" aria-current="' + (i === idx ? "true" : "false") + '"' + tip + '>' +
         (i + 1) + '. ' + esc(ch.title) + '</button>';
     }).join("");
 
@@ -394,10 +434,11 @@
         '<h1 class="reader__title">' + esc(w.title) + '</h1>' +
         '<p class="reader__sub">' + esc(w.title_ko) + '</p>' +
         '<p class="reader__byline">' + esc(w.author) + ' · ' + esc(w.year) + ' · ' + esc(w.source.name) + ' #' + esc(w.source.id) + ' 정본 발췌(퍼블릭 도메인)</p>' +
-        '<p class="reader__src">무료 발췌 열람 · 원문 전문: <a href="' + esc(w.source.url) + '" target="_blank" rel="noopener">Project Gutenberg 공식 페이지 ↗</a></p>' +
+        '<p class="reader__src">' + esc(workFormat(w) === "long" ? "장편 1편(1장) 무료 · 2편(2장~) 부분 유료 예정(현재 열람 가능)" : "단편 상시 무료 전체 공개") + ' · 원문 전문: <a href="' + esc(w.source.url) + '" target="_blank" rel="noopener">Project Gutenberg 공식 페이지 ↗</a></p>' +
         editionRow(w) +
       '</header>' +
       '<div class="chapters" role="tablist" aria-label="장 선택">' + tabs + '</div>' +
+      paidNoticeHtml(w, idx) +
       '<article class="reader__text" data-testid="reader-text">' +
         '<h2 class="chapter-title">' + esc(c.title) + '</h2>' + paras +
         (c.truncated ? '<p class="reader__note">이 장은 발췌입니다 — 나머지 본문은 Project Gutenberg 원문에서 이어서 읽을 수 있습니다.</p>' : '') +
@@ -405,6 +446,7 @@
       '<div id="chapter-ad-mount"></div>' +
       '<nav class="reader__nav" aria-label="장 이동">' + nav + '</nav>' +
       '<div id="community-mount"></div>' +
+      '<div id="fundbox-mount"></div>' +
       '<p class="reader__note" style="margin-top:18px">원문 출처: Project Gutenberg #' + esc(w.source.id) + ' (퍼블릭 도메인). 발췌 본문은 정본 표기를 그대로 옮겼습니다. · 커뮤니티 의견은 자동 감시(욕설·비방·스팸)를 거칩니다.</p>' +
     '</div>';
 
@@ -424,6 +466,7 @@
     });
 
     HaebomCommunity.mount(document.getElementById("community-mount"), { workId: w.id, workTitle: w.title });
+    mountDonationBox(document.getElementById("fundbox-mount"));
   }
 
   function renderComic(w, doc) {
@@ -455,6 +498,7 @@
       '<p class="comic-meta">' + esc(doc.note || "") + '</p>' +
       '<div class="comic-pages" data-testid="comic-pages">' + html + '</div>' +
       '<div id="community-mount"></div>' +
+      '<div id="fundbox-mount"></div>' +
     '</div>';
 
     $all("[data-comic-ad]").forEach(function (ph) {
@@ -463,6 +507,7 @@
     });
 
     HaebomCommunity.mount(document.getElementById("community-mount"), { workId: w.id, workTitle: w.title });
+    mountDonationBox(document.getElementById("fundbox-mount"));
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

@@ -70,7 +70,7 @@ renderHero(pick.work);
 **지금 상태 — 승인 전(허위 광고 0건)**
 `config.providers.adsense / adfit / adpost` 모두 `enabled:false · approved:false` 이므로 **실제 광고 코드는
 한 줄도 나가지 않습니다**. 대신 슬롯 자리에는 ① 자체하우스 배너(해봄 소장용 완결판·해봄 허브 등)와
-② `광고 슬롯 준비 완료 · 승인 후 자동 활성` 표기, ③ `광고 수익은 ㈜선행 연계 전액 기부 예정` 문구만 표시합니다.
+② `광고 슬롯 준비 완료 · 승인 후 자동 활성` 표기, ③ `운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 전액 기부 예정` 문구만 표시합니다.
 승인 후에는 `enabled:true, approved:true, client/unit`만 채우면 **같은 자리 그대로** AdSense `<ins class="adsbygoogle">`
 · AdFit `<ins class="kakao_ad_area">` · 애드포스트 유닛으로 자동 교체됩니다(코드 수정 0).
 
@@ -84,6 +84,7 @@ renderHero(pick.work);
 | `HaebomMonetization.createSlot({placement, index, work})` | 슬롯 DOM 노드 생성(`data-ad-state="house"\|"provider"`) |
 | `HaebomMonetization.houseAdFor(index, work)` | 자체하우스 배너 결정론 선택(작품 소장판 있으면 우선) |
 | `HaebomMonetization.renderDonation(container)` | **소액 이용료·기부 버튼** — `donation_micro_fee_enabled:false`면 `disabled` + “준비 중” |
+| `HaebomMonetization.createDonationBox()` | **「해봄 도서·나눔 모금함」 자발적 자율 모금 카드** — 금액 칩 `1,000/3,000/5,000/자유 금액` · 진행 게이지 · 법적 고지. `donation_box.unlocked_url` 비어 있으면 결제 버튼은 항상 `disabled`("준비 중 — ㈜선행 설립·기부금품법 등록 요건 확인 후 개통") |
 | `HaebomMonetization.providerSummary()` | 광고 네트워크별 상태 요약(사이트 안내 카드에 표시) |
 
 **소액 결제·기부 안전 잠금** — `config/monetization.json`:
@@ -95,9 +96,19 @@ renderHero(pick.work);
 `true` + `unlocked_url` 을 채우면 같은 버튼이 활성화됩니다.
 
 **문구 고정** — 상단·히어로·안내 카드·푸터에
-`첫 1달(30일) 무료 전체 이용`, `운용: 광고 수익 · 차후 소액 이용료 → ㈜선행 연계 전액 기부 예정`,
+`단편 · 상시 무료 전체 공개`, `장편 · 1편(1장) 무료 · 2편(2장~) 부분 유료 예정(기부 연계)`,
+`운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 전액 기부 예정`,
 그리고 **`※ 일반 법인(주식회사) 매출 기부 방식이므로 이용자의 연말정산 기부금 소득·세액공제는 적용되지 않습니다.`**
-를 눈에 띄게(숨김 없이) 표시합니다.
+를 눈에 띄게(숨김 없이) 표시합니다. (v1.1 — 30일 무료 체험 문구는 제거)
+
+**접근 정책 (`config.access` · 작품 메타 `works[].format`)** — `short`(단편·단편선집·고전 만화 22편)는 전 편 상시 무료,
+`long`(장편·중편 소설 33편)은 1장 무료 · 2장부터 부붐 유료 예정(현재는 `donation_micro_fee_enabled:false` 이므로 막지 않고
+`paid-notice` 안내 배너만 보여 주며 그대로 열람).
+
+**자율 모금함 (`config.donation_box`)** — 금액 칩 `amounts_krw:[1000,3000,5000]` + `자유 금액` 입력 · `goal_krw` 건진 게이지 ·
+`transparency` · `legal_notes`(① 반대급부 없는 자율 모금은 연 1,000만 원 이상 모집 시 기부금품법 사전 등록 대상 ② 연말정산 소득·세액공제 불가)를
+그린다. **실제 결제·기부 집행은 잠금**: `unlocked_url` 이 비어 있으면 버튼은 `disabled`고, 금액 칩은 `aria-pressed` 표시만 바꿀 뿐
+어떤 결제 요청도 보내지 않는다.
 
 **placements / index 의미** — `novel_chapter`: `index = 장 번호(1-based)` · `comic_page`: `index = 그 면 번호`(5의 배수) · `list_infeed`: `index = 카드 번호`.
 `work.edition`(해봄 소장용 완결판 — LIVE Payhip 링크·가격)이 있는 작품은 그 슬롯의 배너가 자동으로 그 책의 소장판 링크가 됩니다.
