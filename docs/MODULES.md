@@ -1,4 +1,12 @@
-# 해봄 공용 모듈 3종 — 설명서 (v1.0 · 2026-12-31)
+# 해봄 공용 모듈 3종 — 설명서 (v2.0 · 2026-12-31)
+
+> **v2.0 추가**
+> - `config/i18n/<lang>.json` 번역 팩이 있으면 `monetization-slots.js` · `haebom-community.js` 가 자동으로 그 언어 문구를 쓴다(window.HaebomI18n.tcfg — 한국어일 때는 config 원문 그대로).
+> - `config/monetization.json → honest_ad_note` : 모든 광고 슬롯 **최상단 1줄 고정** `이 공간은 여러분의 짧디짧은 광고 시청으로만 유지됩니다. 감사합니다.` (`HaebomMonetization.honestNote()`)
+> - `config/monetization.json → donation_box.use_of_funds` · `general_site_note` : 기부금 사용처·일반 사이트 모금액 배분 고지(모금함 카드에 표시).
+> - `assets/js/i18n.js`(HaebomI18n) · `assets/js/intro.js`(HaebomIntro · 황금빛 문 오프닝) 는 이 저장소 전용 v2 모듈.
+>
+> 아래는 v1.0 설명 그대로 유효하다.
 
 > `haebom-library v1`에서 처음 만들어, **다른 해봄 앱·홈피(`haebom-books` 95권, 차후 모든 사이트)에
 > 레고처럼 그대로 재사용**할 수 있게 만든 의존성 없는 바닐라 JS 모듈입니다.

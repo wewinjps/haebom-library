@@ -1,0 +1,22 @@
+{
+  "schema": "haebom-site/2.0",
+  "site_id": "haebom-library",
+  "version": "2.0",
+  "_note": "브랜드 표기 한 곳 교체: brand_name · tagline 만 바꾸면 <title>·헤더·히어로·푸터·OG·오프닝 타이틀이 모두 바뀝니다. (다른 언어 표기는 config/i18n/*.json 의 brand.name · brand.tagline)",
+  "default_lang": "ko",
+  "brand_name": "책을 나누다",
+  "brand_name_en": "Books Shared",
+  "tagline": "모두의 도서관",
+  "tagline_en": "A Library for Everyone",
+  "publisher": "해봄 (Haebom)",
+  "languages": ["ko", "en", "ja", "zh-CN", "zh-TW", "es", "fr", "de", "pt", "hi"],
+  "canonical_url": "https://wewinjps.github.io/haebom-library/",
+  "hub_url": "https://wewinjps.github.io/haebom-books/",
+  "intro": {
+    "duration_ms": 6500,
+    "door_open_deg": 82,
+    "session_key": "hb2.intro.seen",
+    "title": "책을 나누다",
+    "subtitle": "모두의 도서관"
+  }
+}

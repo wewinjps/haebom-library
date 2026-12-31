@@ -51,6 +51,25 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
+  // v2.0 다국어: 한국어(기본)는 아래 fallback 원문 그대로, 다른 언어는 config/i18n 번역 팩 사용
+  var RULE_KEYS = {
+    "욕설(한국어)": "comm.r_block_ko", "욕설(영어)": "comm.r_block_en",
+    "스팸(링크·연락처)": "comm.r_spam", "도배(반복 문자)": "comm.r_flood", "비방·모욕 표현": "comm.r_hide"
+  };
+  function L(key, fallback, vars) {
+    try {
+      var I = (typeof window !== "undefined" ? window : globalThis).HaebomI18n;
+      if (I && typeof I.tcfg === "function") return I.tcfg(key, fallback == null ? "" : fallback, vars);
+    } catch (e) { /* no-op */ }
+    if (!vars) return fallback;
+    return String(fallback).replace(/\{(\w+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m; });
+  }
+  /** 감시 사유 라벨(한국어 원문) → 현재 언어 표기 */
+  function reasonText(reason) {
+    if (!reason) return L("comm.r_hide", "비방·모욕 표현");
+    return String(reason).split(/,\s*/).map(function (r) { var k = RULE_KEYS[r]; return k ? L(k, r) : r; }).join(", ");
+  }
+
   /** 글 자동 감시. verdict: allow | hide | block */
   function moderate(text) {
     var t = String(text == null ? "" : text);
@@ -207,9 +226,9 @@
   function status() {
     var st = CFG.status_text || {};
     if (RUNTIME.mode === "shared") {
-      return { mode: "shared", label: st.shared || "공유 서버 연결됨", detail: "" };
+      return { mode: "shared", label: L("comm.status_shared", st.shared || "공유 서버 연결됨 · 모든 방문자에게 함께 보입니다"), detail: "" };
     }
-    return { mode: "local", label: st.prepared || "공유 서버 연동 준비됨 · 현재는 이 기기에서만 저장", detail: RUNTIME.detail || "" };
+    return { mode: "local", label: L("comm.status_local", st.prepared || "공유 서버 연동 준비됨 · 현재는 이 기기에서만 저장되는 체험 모드입니다"), detail: RUNTIME.detail || "" };
   }
 
   // ───────────────────────── 위젯 ─────────────────────────
@@ -237,7 +256,7 @@
     root.className = "community";
     root.setAttribute("data-testid", "community");
     root.setAttribute("data-work-id", workId);
-    root.setAttribute("aria-label", "독자 하트와 한 줄 서평");
+    root.setAttribute("aria-label", L("comm.aria", "독자 하트와 한 줄 서평"));
     container.appendChild(root);
 
     function load() {
@@ -268,22 +287,22 @@
       var ul = root.querySelector(".comment-list");
       if (!ul) return;
       if (!S.comments.length) {
-        ul.innerHTML = '<li class="comment-empty">아직 서평이 없습니다. 첫 한 줄을 남겨 주세요.</li>';
+        ul.innerHTML = '<li class="comment-empty">' + escapeHtml(L("comm.empty", "아직 서평이 없습니다. 첫 한 줄을 남겨 주세요.")) + '</li>';
         return;
       }
       var html = "";
       for (var i = 0; i < S.comments.length; i++) {
         var cm = S.comments[i];
         var hidden = cm.status === "hidden";
-        var author = escapeHtml(cm.author || "익명 독자");
+        var author = escapeHtml(cm.author || L("comm.anon", "익명 독자"));
         var body = escapeHtml(cm.body || "");
         html += '<li class="comment-item' + (hidden ? " comment-item--hidden" : "") + '" data-status="' + (hidden ? "hidden" : "visible") + '">' +
           '<div class="comment-meta"><b class="comment-author">' + author + '</b>' +
           '<span class="comment-time">' + escapeHtml(fmtTime(cm.created_at)) + '</span>' +
-          (hidden ? '<span class="comment-badge">가림 처리</span>' : "") +
+          (hidden ? '<span class="comment-badge">' + escapeHtml(L("comm.hidden_badge", "가림 처리")) + '</span>' : "") +
           '</div>' +
           '<p class="comment-text">' + body + '</p>' +
-          (hidden ? '<p class="comment-reason">사유: ' + escapeHtml(cm.reason || "부적절 표현 자동 감지") + ' · 관리자 검토 대기</p>' : "") +
+          (hidden ? '<p class="comment-reason">' + escapeHtml(L("comm.hidden_reason", "사유: {reason} · 관리자 검토 대기", { reason: reasonText(cm.reason) })) + '</p>' : "") +
           '</li>';
       }
       ul.innerHTML = html;
@@ -291,7 +310,7 @@
 
     function warnMeterHtml(m) {
       if (!m || !m.warnCount) return "";
-      return "경고 " + m.warnCount + "/" + c.warn_limit;
+      return L("comm.warn", "경고 {n}/{w}", { n: m.warnCount, w: c.warn_limit });
     }
 
     function render() {
@@ -303,25 +322,25 @@
       root.innerHTML =
         '<div class="community__head">' +
           '<div class="community__heading">' +
-            '<h3 class="community__title">독자 하트 · 한 줄 서평</h3>' +
+            '<h3 class="community__title">' + escapeHtml(L("comm.title", "독자 하트 · 한 줄 서평")) + '</h3>' +
             '<p class="community__status" data-testid="community-status" data-mode="' + st.mode + '">' +
               '<span class="status-dot status-dot--' + st.mode + '"></span>' + escapeHtml(st.label) + '</p>' +
           '</div>' +
-          '<button type="button" class="heart-btn' + (S.liked ? " is-liked" : "") + '" data-testid="heart-btn" aria-pressed="' + (S.liked ? "true" : "false") + '" aria-label="하트 공감">' +
+          '<button type="button" class="heart-btn' + (S.liked ? " is-liked" : "") + '" data-testid="heart-btn" aria-pressed="' + (S.liked ? "true" : "false") + '" aria-label="' + escapeHtml(L("comm.heart_aria", "하트 공감")) + '">' +
             '<span class="heart-ico" aria-hidden="true">' + likeLabel + '</span>' +
             '<span class="heart-count" data-testid="heart-count">' + S.hearts + '</span>' +
-            '<span class="heart-word">하트</span>' +
+            '<span class="heart-word">' + escapeHtml(L("comm.heart", "하트")) + '</span>' +
           '</button>' +
         '</div>' +
         '<form class="comment-form" data-testid="comment-form" novalidate>' +
           '<div class="comment-form__row">' +
-            '<input type="text" class="comment-name" data-testid="comment-name" name="author" maxlength="' + c.author_max + '" placeholder="닉네임(선택)" autocomplete="off" aria-label="닉네임(선택)">' +
+            '<input type="text" class="comment-name" data-testid="comment-name" name="author" maxlength="' + c.author_max + '" placeholder="' + escapeHtml(L("comm.nick", "닉네임(선택)")) + '" autocomplete="off" aria-label="' + escapeHtml(L("comm.nick", "닉네임(선택)")) + '">' +
             '<span class="warn-meter" data-testid="warn-meter"' + (m.warnCount ? "" : " hidden") + '>' + escapeHtml(warnMeterHtml(m)) + '</span>' +
           '</div>' +
-          '<textarea class="comment-body" data-testid="comment-body" name="body" rows="2" maxlength="' + c.max_length + '" placeholder="이 작품에 대한 한 줄 서평을 남겨 주세요…" aria-label="한 줄 서평"' + (restricted ? " disabled" : "") + '></textarea>' +
+          '<textarea class="comment-body" data-testid="comment-body" name="body" rows="2" maxlength="' + c.max_length + '" placeholder="' + escapeHtml(L("comm.placeholder", "이 작품에 대한 한 줄 서평을 남겨 주세요…")) + '" aria-label="' + escapeHtml(L("comm.body_aria", "한 줄 서평")) + '"' + (restricted ? " disabled" : "") + '></textarea>' +
           '<div class="comment-form__row comment-form__row--submit">' +
-            '<button type="submit" class="comment-submit" data-testid="comment-submit"' + (restricted ? " disabled" : "") + '>서평 등록</button>' +
-            '<span class="comment-hint">욕설·비방은 자동 감지 — 경고 ' + c.warn_limit + '회 누적 시 ' + c.restrict_hours + '시간 작성 제한</span>' +
+            '<button type="submit" class="comment-submit" data-testid="comment-submit"' + (restricted ? " disabled" : "") + '>' + escapeHtml(L("comm.submit", "서평 등록")) + '</button>' +
+            '<span class="comment-hint">' + escapeHtml(L("comm.hint", "욕설·비방은 자동 감지 — 경고 {w}회 누적 시 {h}시간 작성 제한", { w: c.warn_limit, h: c.restrict_hours })) + '</span>' +
           '</div>' +
         '</form>' +
         '<div class="mod-feedback" data-testid="mod-feedback" role="alert"></div>' +
@@ -330,8 +349,8 @@
       var fb = root.querySelector(".mod-feedback");
       if (restricted) {
         fb.className = "mod-feedback mod-feedback--restrict";
-        fb.innerHTML = '<b>작성 일시 제한</b> — 경고 ' + m.warnCount + '/' + c.warn_limit + '회 누적. 이 기기에서 ' +
-          Math.max(1, Math.ceil((m.until - Date.now()) / 3600000)) + '시간 동안 서평을 작성할 수 없습니다. 관리자 검토 대기열에 기록되었습니다.';
+        fb.innerHTML = L("comm.fb_restricted", "<b>작성 일시 제한</b> — 경고 {w}/{limit}회 누적. 이 기기에서 {h}시간 동안 서평을 작성할 수 없습니다. 관리자 검토 대기열에 기록되었습니다.",
+          { w: m.warnCount, limit: c.warn_limit, h: Math.max(1, Math.ceil((m.until - Date.now()) / 3600000)) });
         fb.hidden = false;
       } else if (S.feedback) {
         fb.className = "mod-feedback mod-feedback--" + S.feedback.kind;
@@ -382,10 +401,10 @@
       var ta = root.querySelector(".comment-body");
       var na = root.querySelector(".comment-name");
       var text = (ta && ta.value || "").trim();
-      var author = ((na && na.value) || "").trim().slice(0, c.author_max) || "익명 독자";
+      var author = ((na && na.value) || "").trim().slice(0, c.author_max) || L("comm.anon", "익명 독자");
 
       if (text.length < c.min_length) {
-        setFeedback("error", "서평은 " + c.min_length + "자 이상 입력해 주세요.");
+        setFeedback("error", L("comm.err_min", "서평은 {n}자 이상 입력해 주세요.", { n: c.min_length }));
         render(); return;
       }
       if (text.length > c.max_length) text = text.slice(0, c.max_length);
@@ -396,8 +415,8 @@
         var after = bumpWarning(workId, "block", mod.reason, text);
         var rest = isRestricted(after);
         setFeedback(rest ? "restrict" : "block",
-          "게시 차단 — " + mod.reason + " 표현이 감지되어 등록되지 않았습니다. (경고 " + after.warnCount + "/" + c.warn_limit + ")" +
-          (rest ? " 경고 누적으로 이 기기에서 " + c.restrict_hours + "시간 작성이 제한됩니다." : ""));
+          L("comm.fb_block", "게시 차단 — {reason} 표현이 감지되어 등록되지 않았습니다. (경고 {w}/{limit})", { reason: reasonText(mod.reason), w: after.warnCount, limit: c.warn_limit }) +
+          (rest ? L("comm.fb_restrict_suffix", " 경고 누적으로 이 기기에서 {h}시간 작성이 제한됩니다.", { h: c.restrict_hours }) : ""));
         render(); return;
       }
 
@@ -437,17 +456,17 @@
         if (serverBlocked) {
           var ab = bumpWarning(workId, "block", "서버 2차 검사", text);
           setFeedback(isRestricted(ab) ? "restrict" : "block",
-            "게시 차단 — 서버 검사에서 욕설·비방·스팸 표현이 감지되었습니다. (경고 " + ab.warnCount + "/" + c.warn_limit + ")" +
-            (isRestricted(ab) ? " 경고 누적으로 이 기기에서 " + c.restrict_hours + "시간 작성이 제한됩니다." : ""));
+            L("comm.fb_server_block", "게시 차단 — 서버 검사에서 욕설·비방·스팸 표현이 감지되었습니다. (경고 {w}/{limit})", { w: ab.warnCount, limit: c.warn_limit }) +
+            (isRestricted(ab) ? L("comm.fb_restrict_suffix", " 경고 누적으로 이 기기에서 {h}시간 작성이 제한됩니다.", { h: c.restrict_hours }) : ""));
           render(); return;
         }
         if (mod.verdict === "hide") {
           var after = bumpWarning(workId, "hide", mod.reason, text);
           setFeedback(isRestricted(after) ? "restrict" : "hide",
-            "등록됨 — 비방·모욕 표현이 감지되어 '가림 처리'되었습니다. (사유: " + mod.reason + " · 경고 " + after.warnCount + "/" + c.warn_limit + ")" +
-            (isRestricted(after) ? " 경고 누적으로 이 기기에서 " + c.restrict_hours + "시간 작성이 제한됩니다." : ""));
+            L("comm.fb_hide", "등록됨 — 비방·모욕 표현이 감지되어 '가림 처리'되었습니다. (사유: {reason} · 경고 {w}/{limit})", { reason: reasonText(mod.reason), w: after.warnCount, limit: c.warn_limit }) +
+            (isRestricted(after) ? L("comm.fb_restrict_suffix", " 경고 누적으로 이 기기에서 {h}시간 작성이 제한됩니다.", { h: c.restrict_hours }) : ""));
         } else {
-          setFeedback("ok", "서평이 등록되었습니다. 감사합니다!");
+          setFeedback("ok", L("comm.fb_ok", "서평이 등록되었습니다. 감사합니다!"));
         }
         // 목록 갱신
         if (RUNTIME.mode === "shared") {

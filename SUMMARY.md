@@ -1,4 +1,71 @@
-# 📚 해봄 명작 만화·소설방 v1 — 작업 결과 보고
+# 📚 책을 나누다 · 모두의 도서관 v2.0 — 작업 결과 보고
+
+- 작업일: **2026-12-31 (KST)** · 저장소: **https://github.com/wewinjps/haebom-library** · 라이브: **https://wewinjps.github.io/haebom-library/**
+- 브랜드 확정(`[#84754]`·`[#84772]`·`[#84795]`): **`책을 나누다` · `모두의 도서관`** (영문 `Books Shared` · `A Library for Everyone`)
+- 기반: v1.2(55편 7장르 · 단편 22 / 장편 33 · 해봄 소장용 완결판 LIVE 19종) **100% 보존** 위에 v2.0 기능 4종 추가
+- 비용 0원 · 브라우저/외부 라이브러리 0 · 외부 CDN 0
+
+---
+
+## 1. 한 줄 결론
+
+**황금빛 도서관 문이 6.5초에 걸쳐 열리며 `책을 나누다 / 모두의 도서관` 금박 타이틀과 함께 서재가 드러나는 오프닝, 브랜드 한 줄 교체(`config/site.json`), 한국어 기본 + 10개 언어 번역 팩, 모든 광고 슬롯 최상단 솔직 멘트와 기부금 사용처 고지를 얹어 GitHub Pages 에 배포 — Playwright E2E 99/99 PASS(데스크탑 1280×800 + 모바일 390×844 + 10개 언어).**
+
+| 브리프 요구 | 결과 |
+|---|---|
+| ① 브랜드 설정 분리 `config/site.json` | ✅ `brand_name` `책을 나누다` · `tagline` `모두의 도서관` · `default_lang` `ko` · `intro` 설정 · 한 줄 교체가 오프닝·헤더·히어로·푸터·OG·`<title>` 에 동시 반영(E2E C60) |
+| ② 황금빛 문 오프닝 6.5초 | ✅ 실측 틈새 49.96%(671.5/1344px)에서 좌·우 문짝 분리 · CSS 3D `rotateY` 0→82° · 황금빛 대도서관 + 볼류메트릭 광선 + Canvas 금가루(60fps) + 중앙 금박 타이틀 + `0→100%` 로딩 바 · 0~20% 틈새 강조 → 20~85% 양문 열림 → 85~100% 페이드 인 (실측 6,534ms, E2E B1~B12) |
+| 오프닝 제어 | ✅ 우측 상단 `건너뛰기`(Esc·바깥 클릭) · 같은 세션 `sessionStorage hb2.intro.seen` 자동 스킵 · 헤더 `🚪 오프닝 다시 보기` · `prefers-reduced-motion: reduce` 자동 재생 안 함 + 다시 보기는 회전 없는 정지 화면 · 모바일 390×844 문 틈새 정중앙(seamX 194 / 390) (B14~B19) |
+| ③ 한국어 기본 + 10개국어 | ✅ `config/i18n/{ko,en,ja,zh-CN,zh-TW,es,fr,de,pt,hi}.json` 각 **200키** 동일 키세트 · 헤더·장르·배지·검색·대표작·모금함·광고 멘트·푸터·이용 안내·오프닝·뷰어·커뮤니티 위젯 전부 번역 · 한국어=한글 제목 우선(원제 작게), 그 외=원제 우선 · `<html lang>` 전환 · 미지원 언어는 브라우저 번역 안내(🌐 옵션 + 안내 토스트) (D1~D7) |
+| ④ 솔직한 광고 멘트 · 기부 고지 | ✅ 모든 `.ad-slot` 첫 줄 고정 `이 공간은 여러분의 짧디짧은 광고 시청으로만 유지됩니다. 감사합니다.`(config `honest_ad_note`, 10개 언어, 이용 안내 카드에도) · 모금함에 `기부금은 전액 작은도서관 책 구입자금으로 쓰입니다 (㈜선행 이익 0원 · 협약 후 가동 예정, 연말정산 소득·세액공제 불가)` + `일반 사이트 이용자 모금액은 협약 도서관 순환·추첨 도서 및 비품 지원` 추가 · 기존 `운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 전액 기부 예정` 문구와 충돌 0건 (C16~C24) |
+| 금지 표기 | ✅ `대한민국 대표` 0건 · `작은도서관과 함께` 0건 · `30일`/`1달` 0건 · 옛 브랜드 `해봄 명작 만화·소설방` 0건 (C4·C3·A6·A9) |
+| 19종 판매처 출판사 표기 | ✅ 소장판 판매처 섹션만 `출판사: 해봄 (Haebom)` 유지 (C6) |
+| 검증 | ✅ **E2E 99 checks · 99 PASS · 0 FAIL** · pageerror 0 · 콘솔 에러 0 · 모바일 가로 넘침 0 |
+| 산출물 | ✅ 대표 스크린샷 9종(`intro_0s_closed.png` · `intro_3_5s_half_open.png` · `intro_7s_done_home.png` · `intro_mobile_390x844.png` · `home_ko_1280x800.png` · `home_en_1280x800.png` · `home_ja_1280x800.png` · `home_ko_mobile_390x844.png` · `reader_ad_honest_note.png` · `community_moderation_v2.png`) |
+
+---
+
+## 2. 오프닝 구현 메모 (실측)
+
+- 원본 이미지 `library_doors_closed.png` · `library_hall_golden.png` (1344×756) → 웹 최적화 **1600×900**
+  `assets/intro/doors.jpg` 235,788 B(q86) · `hall.jpg` 370,186 B(q86) · `doors-wall.webp` 59,626 B(문 영역 투명 컷아웃, WebP 알파).
+- 문짝 좌표(원본 px → %): 좌 문짝 x 400~671.5 · 우 문짝 671.5~943 · y 127~727 → `left 29.7619% / 49.9628%`, `top 16.7989%`, `width 20.2009%`, `height 79.3651%`.
+  문짝은 같은 `doors.jpg` 를 `background-size: 495.03% 126%` · `background-position: 37.296% 81.41%`(좌) / `62.611% 81.41%`(우) 로 잘라 쓴다.
+- 3D: `.intro__stage` 가 16:9 커버 박스(`max(100vw, 177.78vh)` × `max(100vh, 56.25vw)`) · `perspective: 1700px` · 좌 문짝 `transform-origin: left` → `rotateY(+θ)`, 우 문짝 `transform-origin: right` → `rotateY(-θ)` (안쪽으로 열림).
+- 타임라인(JS rAF, `intro.js`): 전체 진행 `p = (1−cos(πt))/2` (6.5초) → `p≤20%` glow 0→1(틈새 `scaleX`·광량) → `20~85%` θ = 82°·easeInOutCubic → `≥85%` 오버레이 opacity 1→0. 타이틀 opacity 는 36~62% 구간에서 떠오름.
+- DOM: 오버레이는 `.intro`(fixed)로 본문 위에 덮는 방식 — `#view`·55편 카드는 처음부터 뒤에 렌더(SEO·AdSense 감점 0). 종료 시 `hidden` 처리·`aria-hidden`·스크롤 잠금 해제.
+- Canvas 금가루: 스프라이트 1장 + 26~64개 입자(화면 폭 기준) · `lighter` 합성 · DPR 최대 2 · 탭 전환 시 rAF 정지 후 자동 종료.
+
+## 3. 다국어(10개 언어) 메모
+
+- `assets/js/i18n.js`: `init/setLang/t/tcfg/has/lang/onChange` · `tcfg(key, cfgFallback)` 는 **한국어일 때 config 원문, 다른 언어일 때만 번역 팩** → 광고·모금함·기부 문구의 원본은 v1 처럼 `config/monetization.json` 한 곳.
+- 언어 선택 `localStorage hb2.lang` · 기본은 항상 `ko`(브라우저 언어와 무관) · 헤더 우상단 `<select>` 1클릭 전환 · 마지막 옵션 `🌐 다른 언어 (브라우저 번역)` 선택 시 안내 표시(현재 `lang` 속성 값 안내).
+- `data/catalog.json` blurb(요약)는 한국어만 제공 → 한국어에서는 표시, 그 외 언어에서는 숨김(제목·원제·장르·배지·버튼·안내는 전부 번역). 작품 표시는 ko=`한글 제목 + 원제 작게`, 그 외=`원제 + 한글 제목 작게`.
+- 커뮤니티 위젯(`haebom-community.js`)도 `comm.*` 키로 제목·입력·버튼·자동 감시 안내·경고 메시지·감시 사유 라벨까지 번역(한국어 욕설 사전은 그대로).
+
+## 4. 검증 — Playwright E2E 99 checks (99 PASS)
+
+```
+A 정적 설정 9 · B 오프닝 19 · C 한국어 홈·광고·모금함·장르·검색·대표작·뷰어·커뮤니티·만화·브랜드 한 줄 교체 40 ·
+D 다국어 7 · B(모바일) 23 … 합계 99/99 PASS
+```
+- 대표 실측: 오프닝 길이 6534ms · 3.5초 무렵 `p 56% · open 52.94° · glow 1` · 모바일 문 틈새 `seamX 194 / 390` · 10개 언어 전환 후 카드 제목 영문 원제 우선 확인 · `config/site.json` 가로채기로 `한줄교체 도서관` 교체 시 오프닝·헤더·히어로·푸터·OG·title 전부 반영.
+
+## 5. v2.0 파일 변경
+
+신규: `config/site.json` · `config/i18n/*.json`(10) · `assets/js/i18n.js` · `assets/js/intro.js` · `assets/intro/{doors.jpg,hall.jpg,doors-wall.webp}` · `assets/brand/{logo-share.svg,favicon.svg}` · `intro_*.png` · `home_en_1280x800.png` · `home_ja_1280x800.png` · `desktop_home_v2.png` · `mobile_home_v2.png` · `reader_ad_slot_v2.png` · `community_moderation_v2.png`
+수정: `index.html` · `assets/css/app.css` · `assets/js/app.js` · `modules/monetization-slots.js`(v2.0) · `modules/haebom-community.js`(v2.0) · `config/monetization.json`(honest_ad_note·donation_box.use_of_funds·general_site_note·브랜드 문구) · `config/community.json`(api_base 비움 — 이 기기 체험 모드) · `assets/brand/og-cover.jpg`(v2 브랜드로 재생성) · `tests/e2e.py`(v2 99 checks) · `README.md` · `SUMMARY.md` · `docs/MODULES.md`
+삭제: `desktop_home_v1.png` · `mobile_home_v1.png` · `reader_ad_slot_v1.png` · `community_moderation_v1.png` (옛 브랜드 스크린샷)
+
+## 6. 참고 · 남긴 것
+
+- `config/community.json → api_base` 를 비워 **이 기기 체험 모드(local)** 로 동작(외부 요청·CORS 콘솔 오류 0). 공유 서버(`donjul-api`) 배포 시 주소를 넣으면 자동으로 `shared` 전환.
+- 오프닝 PNG 원본(1344×756)은 배포본에 넣지 않았고(`assets/intro` 에는 최적화 3종만) `deliverables/haebom-library-v1/assets/intro/` 에만 원본이 있다.
+- `api/` 폴더(공용 커뮤니티 API 스펙·참조 서버)는 v1.1 그대로 — 변경 0.
+
+---
+
+# 📚 (v1 이력) 해봄 명작 만화·소설방 v1 — 작업 결과 보고
 
 - 작업일: **2026-12-31 (KST)** · 산출물 폴더: `deliverables/haebom-library-v1/`
 - 라이브: **https://wewinjps.github.io/haebom-library/** (GitHub Pages · `main` 루트 · status `built`)
