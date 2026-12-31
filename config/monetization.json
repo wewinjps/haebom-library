@@ -1,0 +1,85 @@
+{
+  "schema": "haebom-monetization/1.0",
+  "site_id": "haebom-library",
+  "updated_at": "2026-12-31",
+  "source_ref": "picle-monetization-infra-20261231/monetization_db.json (PICLE 1차 수익 인프라 DB · 80개 서비스 · 2026-12-31)",
+  "free_window": {
+    "days": 30,
+    "label": "첫 1달(30일) 무료 전체 이용",
+    "sub": "가입·결제 없이 지금 바로 무료 열람. 30일 뒤에도 광고 기반 무료 열람은 그대로 유지됩니다."
+  },
+  "funding": {
+    "note": "운용: 광고 수익 · 차후 소액 이용료 → ㈜선행 연계 전액 기부 예정",
+    "legal_disclaimer": "※ 일반 법인(주식회사) 매출 기부 방식이므로 이용자의 연말정산 기부금 소득·세액공제는 적용되지 않습니다."
+  },
+  "donation_micro_fee_enabled": false,
+  "donation_micro_fee": {
+    "label": "소액 이용료·기부 참여",
+    "amount_krw": 1000,
+    "locked_note": "㈜선행 설립 및 법무 확인 전까지 결제·기부 버튼은 잠겨 있습니다. (현재 결제 0원 · 결제 수단 없음)",
+    "unlocked_url": ""
+  },
+  "placements": {
+    "novel_chapter_every": 1,
+    "comic_pages_every": 5,
+    "list_infeed_every": 6
+  },
+  "slot_labels": {
+    "house": "해봄 후원",
+    "ready": "광고 슬롯 준비 완료 · 승인 후 자동 활성",
+    "sponsor": "후원",
+    "donated": "광고 수익은 ㈜선행 연계 전액 기부 예정"
+  },
+  "providers": {
+    "adsense": {
+      "enabled": false, "approved": false, "client": "", "slot": "",
+      "label": "Google AdSense", "status": "미가입 (사이트 검토 신청 전)",
+      "program_ref": "monetization_db:53"
+    },
+    "adfit": {
+      "enabled": false, "approved": false, "unit": "",
+      "label": "카카오 애드핏(AdFit)", "status": "미가입",
+      "program_ref": "monetization_db:5"
+    },
+    "adpost": {
+      "enabled": false, "approved": false, "publisher": "",
+      "label": "네이버 애드포스트", "status": "검수 신청 후 보류 (2026-12-23)",
+      "program_ref": "monetization_db:0"
+    }
+  },
+  "house_ads": [
+    {
+      "id": "haebom-editions",
+      "enabled": true,
+      "badge": "해봄 출판",
+      "title": "해봄 소장용 완결판 — World Classic Library",
+      "body": "명작 100권을 새로 편집·해설한 Haebom English Master Edition PDF. 소장용 완결판 구매 수익도 같은 기부 운용에 함께 들어갑니다.",
+      "cta": "해봄 클래식 허브 보기",
+      "url": "https://wewinjps.github.io/haebom-books/"
+    },
+    {
+      "id": "haebom-subscribe-free",
+      "enabled": true,
+      "badge": "해봄 안내",
+      "title": "첫 1달(30일) 무료 전체 이용",
+      "body": "회원가입 없이 바로 읽습니다. 광고 슬롯이 열리면 수익 전액이 ㈜선행 연계 기부로 이어집니다.",
+      "cta": "전체 목록 보기",
+      "url": "#/"
+    },
+    {
+      "id": "haebom-hub-all-titles",
+      "enabled": true,
+      "badge": "해봄 소장판",
+      "title": "오 헨리 · 셜록 · 프랑켄슈타인 — 소장용 완결판",
+      "body": "해봄 허브에서 10종 LIVE 판매 중. PDF 즉시 다운로드, $2.99~$3.99.",
+      "cta": "10종 전체 보기",
+      "url": "https://wewinjps.github.io/haebom-books/"
+    }
+  ],
+  "affiliate_ready": {
+    "coupang_partners": {"program_ref": "monetization_db:3", "status": "가입 · 최종승인 대기", "enabled": false},
+    "naver_shopping_connect": {"program_ref": "monetization_db:1", "status": "가입 · 실링크 1건 발급", "enabled": false},
+    "linkprice": {"program_ref": "monetization_db:10", "status": "가입", "enabled": false},
+    "adpick": {"program_ref": "monetization_db:11", "status": "가입", "enabled": false}
+  }
+}
