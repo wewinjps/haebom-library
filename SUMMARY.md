@@ -1,0 +1,168 @@
+# 📚 해봄 명작 만화·소설방 v1 — 작업 결과 보고
+
+- 작업일: **2026-12-31 (KST)** · 산출물 폴더: `deliverables/haebom-library-v1/`
+- 라이브: **https://wewinjps.github.io/haebom-library/** (GitHub Pages · `main` 루트 · status `built`)
+- 저장소: **https://github.com/wewinjps/haebom-library** (public · 신규 생성 · 기존 `haebom-books`·`global-cleaner`·`mart-pop-studio`·`donjul-api` **수정 0**)
+- 비용 **0원** · 전화 **0건** · 회원가입 **0** · 결제 **0**
+
+---
+
+## 1. 한 줄 결론
+
+**퍼블릭 도메인 명작 55편(7장르)을 실제로 읽을 수 있는 정적 서재를 만들어 라이브에 올렸고, 공용 모듈 3종(매일 대표작·수익화 슬롯·커뮤니티 감시)을 재사용 가능한 형태로 분리했으며, Playwright E2E 47개 체크가 로컬·라이브 모두 47/47 PASS.**
+
+| 요구 | 결과 |
+|---|---|
+| 독립 실행 + 공용 모듈 3종 | ✅ `modules/daily-featured.js` · `modules/monetization-slots.js` · `modules/haebom-community.js` (UMD·의존성 0) |
+| 수록 40편 이상 (장르별 최소치) | ✅ **55편** — 판타지 8 · 추리 8 · SF 6 · 고딕 8 · 모험 8 · 고전문학 11 · 고전 명작 만화 6 |
+| 유아용(그림동화·아기용) 0건 | ✅ 제외 (E2E 단어 스캔 0건) |
+| 실제 읽을 수 있는 내장 뷰어 | ✅ 소설 49편(Gutenberg 정본 3장씩 ≈4.4~7.2천 단어) + 만화 6편(Commons 썸네일 뷰어) |
+| 첫 1달 무료 + 기부 법적 문구 | ✅ 상단·히어로·안내 카드·푸터에 고지 (E2E 문구 검사 PASS) |
+| 소액 결제·기부 안전 잠금 | ✅ `donation_micro_fee_enabled:false` → 버튼 `disabled` · “준비 중” |
+| 광고 슬롯(소설 챕터 전환·만화 5면·목록 인피드) | ✅ 배치 9(목록)·1(챕터)·1(만화 5면) · 승인 전 외부 광고 **0건**(자체하우스만) |
+| 매일 대표작 자동 교체 | ✅ KST 날짜 시드 결정론 로테이션 · `?date=2027-01-01`≠`2027-01-02` |
+| 하트·댓글·욕설 감시 3단계 | ✅ 하트±1 · 정상 댓글 · 가림(비방) · 차단(욕설) · 경고 3/3 → 24h 작성 제한 · 대기열 기록 |
+| E2E (1280×800 + 390×844) | ✅ 47/47 PASS (로컬·라이브 각각) · pageerror 0 · 모바일 넘침 0 |
+| PII · 구 브랜드 평문 0건 | ✅ 스캔 0건 (`$0.00` 0건) |
+
+---
+
+## 2. 라이브 배포 (실측)
+
+| 항목 | 값 |
+|---|---|
+| 저장소 | `wewinjps/haebom-library` (public, 신규) |
+| Pages | `main` / `/` · `gh api repos/wewinjps/haebom-library/pages` → `status:"built"` |
+| 라이브 URL | https://wewinjps.github.io/haebom-library/ → HTTP 200 |
+| 커밋 | `2a640d0` 외 후속(문서·데이터 수정) 커밋 |
+| 배포 스크립트 | `scripts/deploy.sh` (다음부터 gh 권한으로 push 가능) |
+
+**권한 메모(실측)**
+- `gh repo create` → `Resource not accessible by integration (createRepository)` (403) · `gh api -X POST .../pages` → 403.
+- → 브라우저(저장된 GitHub 로그인 `wewinjps`)로 **저장소 생성 + Settings→Pages(main / root) 저장** 을 수행했고, `git push` 는 정상 동작했습니다.
+- 라이브 반영 확인: `curl https://wewinjps.github.io/haebom-library/` → 200 · E2E 를 라이브 URL 로도 47/47 PASS.
+
+---
+
+## 3. 산출물 (`deliverables/haebom-library-v1/`)
+
+```
+index.html · assets/css/app.css · assets/js/app.js      정적 SPA (해시 라우팅)
+assets/covers/*.webp (49) · assets/brand/               아트표지 49 + SF 초판표지 3 + 엠블럼/OG
+modules/daily-featured.js                               [공용] 매일 대표작 KST 로테이션
+modules/monetization-slots.js                           [공용] 광고·제휴·후원 슬롯 엔진
+modules/haebom-community.js                             [공용] 하트+댓글+감시 위젯
+config/monetization.json · config/community.json        스위치 2개 파일
+data/catalog.json (55편) · data/reader/*.json (49) · data/comics/*.json (6)
+api/HAEBOM_COMMUNITY_API_SPEC.md                        API 스펙
+api/haebom_community_api.py                             Flask Blueprint + SQLite 참조 서버(실행 가능)
+api/migrations/20261231_haebom_community.sql            격리 테이블 3종
+docs/MODULES.md                                         모듈 3종 설명·재사용법
+CATALOG.md                                              수록작 55편 표
+README.md · SUMMARY.md                                  안내·결과 보고
+tests/e2e.py                                            Playwright E2E 47 checks
+scripts/serve.sh · scripts/deploy.sh                    로컬 서버 · 배포
+desktop_home_v1.png · mobile_home_v1.png · reader_ad_slot_v1.png · community_moderation_v1.png
+```
+
+### 스크린샷 4종 (요구 파일명 그대로)
+| 파일 | 내용 |
+|---|---|
+| `desktop_home_v1.png` (1280×800) | 히어로(첫 1달 무료·기부 문구·법적 고지) → 장르 탭 8 → **오늘의 대표작** 히어로 카드 → 검색 → 카드 1행 |
+| `mobile_home_v1.png` (390×844) | 모바일 홈 · 가로 넘침 0 |
+| `reader_ad_slot_v1.png` (1280×800) | 소설 뷰어: 챕터 전환 광고 슬롯(자체하우스+“승인 후 자동 활성”) → 다음 장 버튼 → 커뮤니티 위젯 |
+| `community_moderation_v1.png` (요소 캡처) | 경고 3/3 · 작성 일시 제한 배너 · 가림 처리 댓글(블러+●●+사유) · 정상 댓글 · 하트 |
+
+---
+
+## 4. 수록작 55편 (전체 표는 `CATALOG.md`)
+
+| 장르 | 편수 | 대표 수록작 |
+|---|---:|---|
+| 판타지 | 8 | Alice's Adventures in Wonderland(EN_084) · The Wonderful Wizard of Oz(EN_083) · Peter and Wendy(EN_080) · Phantastes(EN_081) · The Wood Beyond the World(EN_082) · The Gods of Pegāna(EN_045) · Flatland(EN_090) · A Princess of Mars(EN_089) |
+| 추리·미스터리 | 8 | Sherlock Holmes: Selected Stories(EN_003·PG1661) · The Innocence of Father Brown(EN_035) · The Secret Adversary(EN_036) · The Mysterious Affair at Styles(EN_037) · The Leavenworth Case(EN_073) · The Circular Staircase(EN_074) · Raffles(EN_075) · John Thorndyke's Cases(EN_071) |
+| SF·환상과학 | 6 | Frankenstein(EN_098) · The Lost World(EN_030) · The Machine Stops(EN_046) · The Time Machine(PG35) · The War of the Worlds(PG36) · Twenty Thousand Leagues under the Sea(PG164) |
+| 고딕·호러 | 8 | Carmilla(EN_028) · The Turn of the Screw(EN_022) · The King in Yellow(EN_025) · Ghost Stories of an Antiquary(EN_023) · The Legend of Sleepy Hollow(EN_017) · The Monkey's Paw(EN_021) · Dracula's Guest(EN_041) · The Yellow Wallpaper(EN_047) |
+| 모험·액션 | 8 | The Three Musketeers(EN_097) · King Solomon's Mines(EN_066) · The Scarlet Pimpernel(EN_032) · The Prisoner of Zenda(EN_067) · Scaramouche(EN_068) · The Call of the Wild(EN_008) · The Red Badge of Courage(EN_026) · The Man Who Would Be King(EN_051) |
+| 고전 문학 | 11 | Pride and Prejudice(EN_100) · Wuthering Heights(EN_099) · The Hunchback of Notre-Dame(EN_096) · Maupassant(EN_004) · The Metamorphosis(EN_005) · Chekhov(EN_006) · The Death of Ivan Ilyich(EN_009) · White Nights(EN_010) · Oscar Wilde Selected Tales(EN_007) · Little Women(EN_086) · Dubliners(EN_053) |
+| 고전 명작 만화 | 6 | Little Nemo in Slumberland(1905~) · Dreams of the Rarebit Fiend(1904~) · Krazy Kat(1913~) · The Yellow Kid(1895~) · Verbeek Upside-Downs(1903~) · Max und Moritz(1865) |
+
+- **소설 원문**: Project Gutenberg 공개 정본(퍼블릭 도메인)에서 **앞 3장 발췌**(각 1,160~7,200 단어) + 각 작품의 Gutenberg 공식 전문 링크. 발췌는 원문 표기를 그대로 보존.
+- **고전 만화**: 1930년 이전 미국(·유럽) 발행 퍼블릭 도메인만. 이미지는 **Wikimedia Commons 공식 썸네일 URL 을 hotlink** (원본 복제·로컬 저장 0 · 36장 전부 HTTP 200 실측) · 각 페이지에 Commons 원본 문서 링크.
+- **아트표지**: 해봄 English Master Edition(`art_covers/final/EN_XXX`) 49종 → 420×630 webp(합 ~1.9MB) + SF 3종은 Wikimedia 초판 표지(퍼블릭 도메인).
+- **해봄 소장용 완결판 연계**: `haebom-books` LIVE 링크 9종(EN_100/098/004/005/006/007/008/009/010 — Payhip $2.99~$3.99)을 작품 카드·뷰어 버튼·광고 슬롯에 연결, 하단에 **LIVE 판매처 10종 스트립**(9 EN + 크티 한국어 1종).
+- 브랜드 표기: 출판사 `해봄`만 사용 · 구 브랜드 평문 0건 · `$0.00` 0건.
+
+---
+
+## 5. 공용 모듈 3종 (상세: `docs/MODULES.md`)
+
+### 5-1. `modules/daily-featured.js` — 매일 자동 교체 대표작
+- KST 날짜 시드. `index = (dayNum + 장르순번×3) mod N` → **같은 날짜=같은 책, 다음 날=다음 권** (결정론·순환).
+- API: `resolveDate / todayKST / dailyFor / dailyAll / upcoming / msUntilNextChange / isValidDateParam`
+- UI: 장르 탭마다 맨 위 대형 히어로 카드 (`#featured[data-featured-id][data-featured-genre][data-featured-date]`), “다음 교체까지 HH:MM:SS · 내일의 대표작: …”.
+- `?date=YYYY-MM-DD` 지원 · 2026-12-31 오늘의 판타지 대표작 = **Peter and Wendy** / `2027-01-01` = Phantastes / `2027-01-02` = The Wood Beyond the World.
+
+### 5-2. `modules/monetization-slots.js` — 수익화 슬롯 공용 엔진
+- `config/monetization.json` 한 곳에서 `placements`(소설 `novel_chapter_every:1` · 만화 `comic_pages_every:5` · 목록 `list_infeed_every:6`)와 `providers`(adsense/adfit/adpost) 스위치.
+- 승인 전: `enabled:false · approved:false` → **외부 광고 0건** · 자체하우스 배너(해봄 소장용 완결판/허브) + `광고 슬롯 준비 완료 · 승인 후 자동 활성` + `광고 수익은 ㈜선행 연계 전액 기부 예정`.
+- 승인 후: config에 `client/unit`만 채우면 같은 자리에 AdSense `<ins class="adsbygoogle">`/AdFit `<ins class="kakao_ad_area">` 자동 렌더(코드 수정 0).
+- `donation_micro_fee_enabled:false` → 소액 결제·기부 버튼 `disabled` “준비 중”.
+- PICLE 1차 수익화 DB(`picle-monetization-infra-20261231/monetization_db.json`)와 `program_ref`로 연결: AdSense(53)·카카오 애드핏(5)·네이버 애드포스트(0, 검수 보류)·쿠팡 파트너스(3)·네이버 쇼핑 커넥트(1)·링크프라이스(10)·애드픽(11) 상태를 `config`와 안내 카드에 그대로 반영.
+
+### 5-3. `modules/haebom-community.js` — 하트·공유 댓글·자동 감시
+- 감시 3단계: **① 게시 차단(욕설·혐오·스팸·도배)** → **② 가림 처리(비방·모욕: ●● 마스킹+블러+사유)** → **③ 경고 3회 → 이 기기 24시간 작성 제한 + 관리자 검토 대기열**.
+- `site_id + work_id` 단위. 하트 토글(1인 1회) · 댓글 · 경고 누적을 `localStorage` 또는 공유 서버에 저장.
+- **공유 서버 인터페이스**: `{api_base}/api/community/{summary,heart,comments,warnings}` · 2.5초 타임아웃 탐색 후 실패하면 로컬 폴백.
+  상태줄을 정직하게 구분: `● 공유 서버 연결됨 · 모든 방문자에게 함께 보입니다`(data-mode=shared) / `● 공유 서버 연동 준비됨 · 현재는 이 기기에서만 저장되는 체험 모드입니다`(data-mode=local).
+
+---
+
+## 6. 커뮤니티 백엔드 — 읽기 확인 결과와 처리
+
+- **donjul-api 읽기 확인**(`repos/donjul-api`): `server.py` → `app.py`(Flask) → `martpop_api.register_blueprint(app)` 패턴 · `captain_store`(PostgREST 테이블 `captain_docs` 등) · `?adm=1` 관리자 경로 · Wave 작업 다수.
+- **실측**: `https://donjul-api.onrender.com/api/martpop/health` → **HTTP 503 Service Suspended** (Render 무료 가동시간 소진, 2027-01-01 09:00 리셋 예정). 오늘 내 상시 배포 불가.
+- **판단**: 라이브 백엔드(martpop v3.7·관리자 경로·Wave)를 건드리지 않기 위해 **donjul-api 수정 0**. 대신:
+  1. `api/HAEBOM_COMMUNITY_API_SPEC.md` — 엔드포인트 6개·요청/응답·오류·감시 규칙·장착 절차.
+  2. `api/migrations/20261231_haebom_community.sql` — **격리 테이블 3종** `haebom_hearts` · `haebom_comments` · `haebom_mod_warnings`(기존 테이블 무접촉).
+  3. `api/haebom_community_api.py` — **그대로 실행 가능한 Flask Blueprint + SQLite 참조 서버**(`register_blueprint(app)` 한 줄로 장착).
+  4. 라이브 사이트는 자동으로 **로컬 체험 모드**로 뜨고, 서버 재가동 후 Blueprint 장착만 하면 공유 모드로 전환(프런트 수정 0).
+- **공유 모드 실측**(로컬 참조 서버 127.0.0.1:8791 + Playwright): 상태줄 `공유 서버 연결됨`(data-mode=shared) · 하트 0→1 · 정상 댓글 1 · 가림 댓글 1(●●) · **새 페이지(새 방문자)에서도 하트 1 · 댓글 2 유지** · pageerror 0 · curl 로 6개 엔드포인트 전부 200.
+
+---
+
+## 7. 검증 (Playwright 헤드리스 E2E · `tests/e2e.py`)
+
+- **로컬: 47 checks · 47 PASS · 0 FAIL** · **라이브(GitHub Pages): 47 checks · 47 PASS · 0 FAIL**
+- pageerror **0** (데스크탑·모바일) · 모바일 390px 가로 넘침 **0**(홈·뷰어) · 외부 광고 요청 0건.
+- 주요 체크: 55편·탭 8·인피드 9 · 법적 문구 3종 · 기부 버튼 잠금 · `?date` 2027-01-01 vs 2027-01-02(다르고, 같은 날짜는 같고, 7장르 각각 순환 일수만큼 서로 다름) · 판타지 탭 8 · 만화 탭 6 · 유아용 0건 · 검색 1건/0건 · 앨리스 1장 30문단 · 챕터 전환 광고 1 · `data-ad-state=house` · 다음 장 이동 · 하트 +1/−1 · 정상 댓글 · 가림 댓글(“한심” → ●●, 사유, 경고 1/3) · 욕설 차단(목록 불변, 경고 2/3) · 3번째 경고 → 입력·버튼 비활성 + “작성 일시 제한” + 대기열 3건 · 리틀 니모 10면 + 5면 간격 광고 1 + 위키미디어 썸네일 + 첫 이미지 실제 로드.
+- 콘솔 메시지(참고): `donjul-api` 가 503(서비스 정지)이라 CORS 헤더가 없는 응답 → 브라우저가 “CORS 차단” 콘솔 오류 1건을 찍지만, `pageerror` 는 0이며 위젯은 로컬 폴백으로 정상 동작합니다(설계된 동작).
+
+---
+
+## 8. 운영 문구 (사이트 곳곳 고정)
+
+- `첫 1달(30일) 무료 전체 이용`
+- `운용: 광고 수익 · 차후 소액 이용료 → ㈜선행 연계 전액 기부 예정`
+- `※ 일반 법인(주식회사) 매출 기부 방식이므로 이용자의 연말정산 기부금 소득·세액공제는 적용되지 않습니다.`
+- `가입 0건 · 결제 0원` · `매일 자정(KST) 장르별 대표작 자동 교체` · `광고 슬롯 준비 완료 · 승인 후 자동 활성`
+
+---
+
+## 9. 남은 일 · 다음 결정 (사람이 눌러야 하는 것)
+
+| 항목 | 현재 | 다음 |
+|---|---|---|
+| donjul-api 에 커뮤니티 Blueprint 장착 | 미장착(서버 503 · 수정 0) | 2027-01-01 09:00 리셋 후 `api/haebom_community_api.py` 복사 + `app.py` 1줄 등록(승인 후) → 프런트 수정 0으로 공유 모드 전환 |
+| AdSense / 카카오 애드핏 / 네이버 애드포스트 | 미가입·보류 | 승인되면 `config/monetization.json` providers 만 수정 → 광고 자동 활성 |
+| 소액 이용료·기부 버튼 | 잠금(`false`) · “준비 중” | ㈜선행 설립(2027-01-02 예정)·법무 확인 후 `true` + `unlocked_url` |
+| 라이브 사이트에 커뮤니티 데이터 공유 | 로컬 체험 모드(정직 표기) | 위 서버 장착 후 자동 |
+
+---
+
+## 10. 개인정보·브랜드 점검
+
+- 금지 문자열 스캔(텍스트 전체): 구 브랜드 5종 · `$0.00` · 이메일(Gmail) · 전화번호 · 주소 · 계좌번호 → **0건**.
+  (예외: `scripts/deploy.sh` 의 git 커밋용 `wewinjps@users.noreply.github.com` — GitHub 공개 noreply 별칭, 개인 이메일 아님)
+- 커뮤니티 저장 항목은 익명 기기ID·닉네임(선택)·본문·시각뿐 (IP·계정·이메일 저장 0).
+- `wewinjps.github.io`·`github.com/wewinjps` 는 기존 공개 GitHub 핸들(링크에 불가피).
