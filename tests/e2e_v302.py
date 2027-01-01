@@ -439,8 +439,8 @@ def phase_reduced(browser):
 def phase_repo():
     html = open(os.path.join(REPO, "index.html"), encoding="utf-8").read()
     check("repo_v302_cache_bust",
-          any(("app.css?v=" + v) in html for v in ("302", "303")) and any(("intro.js?v=" + v) in html for v in ("302", "303"))
-          and any(("app.js?v=" + v) in html for v in ("302", "303")), None)
+          any(("app.css?v=" + v) in html for v in ("302", "303", "304")) and any(("intro.js?v=" + v) in html for v in ("302", "303", "304"))
+          and any(("app.js?v=" + v) in html for v in ("302", "303", "304")), None)
     check("repo_v302_preconnect_head",
           '<link rel="preconnect" href="https://donjul-api.onrender.com" crossorigin>' in html
           and '<link rel="dns-prefetch" href="https://donjul-api.onrender.com">' in html, None)

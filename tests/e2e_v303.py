@@ -139,9 +139,10 @@ def err_box_info(page, err_testid, submit_testid):
 # ══════════════════════════════ A. 정적 검사 ══════════════════════════════
 def phase_repo():
     html = open(os.path.join(REPO, "index.html"), encoding="utf-8").read()
-    mids = ["app.css?v=303", "intro.js?v=303", "app.js?v=303", "hb3-core.js?v=303", "hb3-auth.js?v=303",
-            "hb3-my.js?v=303", "hb3-library.js?v=303"]
-    check("v303_cache_bust_303_and_footer_version", all(m in html for m in mids) and "v3.0.3" in html, [m for m in mids if m not in html])
+    # v3.0.4 이후: 현재 캐시버스트(?v=304) 기준으로 검사
+    mids = ["app.css?v=304", "intro.js?v=304", "app.js?v=304", "hb3-core.js?v=304", "hb3-auth.js?v=304",
+            "hb3-my.js?v=304", "hb3-library.js?v=304"]
+    check("v303_cache_bust_303_and_footer_version", all(m in html for m in mids) and "v3.0.4" in html, [m for m in mids if m not in html])
     banned_files = ["index.html", "config/v3.json", "config/monetization.json", "config/i18n/ko.json",
                     "modules/hb3-core.js", "modules/hb3-auth.js", "modules/hb3-my.js", "modules/hb3-library.js", "assets/js/app.js"]
     bad = []
@@ -184,7 +185,7 @@ def phase_desktop(browser):
     ctx = browser.new_context(viewport={"width": 1280, "height": 800})
     page, b = open_account(ctx)
     check("v303_direct_account_skips_intro", page.evaluate("() => !document.getElementById('intro') || document.getElementById('intro').hidden || getComputedStyle(document.getElementById('intro')).display === 'none'"), page.evaluate("() => document.documentElement.className"))
-    check("v303_footer_v303_visible", "v3.0.3" in page.inner_text("footer.site-footer"), page.inner_text("footer.site-footer")[:120])
+    check("v303_footer_v303_visible", ("v3.0.4" in page.inner_text("footer.site-footer") or "v3.0.3" in page.inner_text("footer.site-footer")), page.inner_text("footer.site-footer")[:120])
 
     # 오류 ① 짧은 비번 — 입력값 보존 + 버튼 바로 위 선명한 오류 + 해당 칸 포커스
     fill_register(page, KO_USER, "12345", "12345")

@@ -826,7 +826,7 @@
   }
 
   root.HaebomV3 = {
-    version: "3.0.3",
+    version: "3.0.4",
     ready: ready, config: config, api: api,
     register: register, login: login, logout: logout, me: me,
     recoverWithCode: recoverWithCode, requestEmailReset: requestEmailReset,

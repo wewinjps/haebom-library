@@ -12,6 +12,9 @@
  *         부트 커튼(#intro-boot-curtain)·html.intro-booting은 intro.js 첫 프레임 후 해제.
  * v3.0.2: 빠른 가동 — 오프닝 3.8초(10초→3.8초) + 즉시 "바로 입장 ›" · 공유 서버(donjul-api) 사전연결(preconnect)
  *         + 부팅 직후 논블로킹 워밍 1회 호출(오프닝·렌더링을 절대 기다리게 하지 않음)
+ * v3.0.4: 홈 '실제 성우/MP3 오디오북 완역 7선' 카드의 '▶ 오디오북 듣기'([data-audio-open]) 먹통 수리
+ *         — renderHome()에서 bindAudioOpeners(VIEW)가 빠져 있어 홈 버튼에 클릭 리스너가 0개였음.
+ *         renderHome·renderBook·fillGrid 모두에서 바인딩 + document 이벤트 위임(안전망)으로 어떤 렌더 경로에서도 열린다.
  * 브랜드 표기·기본 언어는 config/site.json 한 곳에서 바꾼다.
  */
 (function () {
@@ -660,6 +663,8 @@
       '<section class="grid wrap" id="grid" aria-label="' + esc(t("card.list_aria", null, "도서 목록")) + '"></section>' +
       '<div id="fundbox-mount" class="wrap"></div>' + aboutHtml();
 
+    // v3.0.4 — 홈 오디오북 7선 '▶ 오디오북 듣기' 버튼 바인딩(누락돼 먹통이었음). fillGrid보다 먼저 붙인다.
+    bindAudioOpeners(VIEW);
     fillGrid(books);
     mountDonationBox(document.getElementById("fundbox-mount"));
     HaebomMonetization.renderDonation(document.getElementById("donation-mount"));
@@ -706,6 +711,8 @@
         }
       });
     });
+    // v3.0.4 — 어느 렌더 경로(root=grid·VIEW·document)에서도 오디오북 버튼을 빠짐없이 연결
+    bindAudioOpeners(root || document);
   }
 
   function bindAudioOpeners(root) {
@@ -964,6 +971,17 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+
+  // ───────────────────────── v3.0.4 — [data-audio-open] 이벤트 위임 안전망 ─────────────────────────
+  // 직접 바인딩(__bound)이 이미 붙은 버튼은 그 리스너 하나만 동작하고, 어떤 이유로든 아직 안 붙은
+  // [data-audio-open] 버튼은 여기서 반드시 연다. (홈 오디오북 7선 먹통 재발 방지)
+  document.addEventListener("click", function (e) {
+    var tgt = e.target;
+    var aBtn = (tgt && tgt.closest) ? tgt.closest("[data-audio-open]") : null;
+    if (!aBtn || aBtn.__bound) return;
+    e.preventDefault();
+    if (window.HaebomAudio) window.HaebomAudio.open(aBtn.getAttribute("data-audio-open"), { autoplay: true, sheet: false });
+  });
 
   // ───────────────────────── v3.0 — 전역 즐겨찾기 토글(카드 · 상세 · 내 서재) ─────────────────────────
   document.addEventListener("click", function (e) {

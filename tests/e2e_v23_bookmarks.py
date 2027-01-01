@@ -481,7 +481,7 @@ def main():
     # 라이브 원문에 공개 PDF 링크 0 · v2.3 반영
     with urllib.request.urlopen(BASE, timeout=30) as r:
         raw_html = r.read().decode("utf-8", "ignore")
-    check("live_html_v23_markers", ("v2.3.2" in raw_html or "v3.0" in raw_html) and any(("app.css?v=" + v) in raw_html for v in ("232", "300", "301", "302", "303")) and any(("intro.js?v=" + v) in raw_html for v in ("232", "300", "302", "303")) and any(("app.js?v=" + v) in raw_html for v in ("232", "300", "302", "303")) and "book-reader.js?v=23" in raw_html and "og-books-shared-v22.jpg?v=22" in raw_html, None)
+    check("live_html_v23_markers", ("v2.3.2" in raw_html or "v3.0" in raw_html) and any(("app.css?v=" + v) in raw_html for v in ("232", "300", "301", "302", "303", "304")) and any(("intro.js?v=" + v) in raw_html for v in ("232", "300", "302", "303", "304")) and any(("app.js?v=" + v) in raw_html for v in ("232", "300", "302", "303", "304")) and "book-reader.js?v=23" in raw_html and "og-books-shared-v22.jpg?v=22" in raw_html, None)
 
     if _srv:
         _srv.terminate()

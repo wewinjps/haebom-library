@@ -1,6 +1,6 @@
 {
   "schema": "haebom-v3/1.0",
-  "version": "3.0.3",
+  "version": "3.0.4",
   "api_base": "https://donjul-api.onrender.com/api/haebom/v3",
   "library_slug": "dg-dalbit",
   "library_id": "LIB-DG-001",
