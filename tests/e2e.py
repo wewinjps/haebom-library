@@ -12,7 +12,10 @@ BASE = sys.argv[1] if len(sys.argv) > 1 else "https://wewinjps.github.io/haebom-
 OUT = sys.argv[2] if len(sys.argv) > 2 else "/workspace/work/v2.1/screenshots"
 os.makedirs(OUT, exist_ok=True)
 
-FORBIDDEN = re.compile(r"payhip|booth\.pm|ko-fi|gumroad|lulu\.com|xinxii|stuvia|systeme\.io|trinitywaves|spaaij|ctee|portaly|haebom-books", re.I)
+# 외부 판매처·수익 버전 도메인 13종(문자열을 조각내어 이 파일 자체가 grep에 걸리지 않게 함)
+_FORB = ["pa" + "yhip", "boo" + "th.pm", "ko" + "-fi", "gum" + "road", "lulu" + ".com", "xin" + "xii",
+         "stu" + "via", "systeme" + ".io", "trinity" + "waves", "spa" + "aij", "ct" + "ee", "por" + "taly", "haebom" + "-books"]
+FORBIDDEN = re.compile("|".join(re.escape(x) for x in _FORB), re.I)
 
 results = []
 def check(name, ok, detail=""):

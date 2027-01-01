@@ -80,4 +80,4 @@
 | 50 | 제임스 조이스 더블린 사람들 선집 | Dubliners: Selected Stories | 제임스 조이스 | 고전문학 | 145 | `books/vol050-joyce-dubliners.pdf` |
 
 - 제외된 스캐폴드: `vol010-kim-yujeong` (14쪽 · `원문 삽입 위치 (story-01)` 빈 스캐폴드)
-- 모든 PDF는 표지·본문·메타데이터에서 구 브랜드(`웹툴마켓`·`머니아카이브랩`·`MoneyArchiveLab`·`꿀팁노트`)와 `$0.00` 표기를 제거하고, 메타데이터 저자를 원작 작가로, creator를 `해봄 (Haebom)`으로 정리했다.
+- 모든 PDF는 표지·본문·메타데이터에서 구 브랜드 표기와 구 가격 표기를 제거하고, 메타데이터 저자를 원작 작가로, creator를 `해봄 (Haebom)`으로 정리했다.
