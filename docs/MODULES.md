@@ -1,4 +1,4 @@
-# 모듈 · 설정 문서 (v2.3)
+# 모듈 · 설정 문서 (v2.3.1)
 
 ## config/site.json
 | 키 | 값 | 설명 |
@@ -75,10 +75,10 @@
 - `blur` / `visibilitychange(hidden)` → 즉시 가림막, `focus` / 복귀 시 해제.
 - 인쇄 차단: `assets/css/app.css`의 `@media print`.
 
-## assets/js/intro.js — `HaebomIntro` (v2.2 · 10.0초)
+## assets/js/intro.js — `HaebomIntro` (v2.3.1 · 10.0초)
 | 메서드 | 설명 |
 | --- | --- |
-| `autoPlay({brand, tagline, duration_ms, door_open_deg})` | 페이지 로드마다 항상 재생(reduced-motion이면 정지 화면) |
+| `autoPlay({brand, tagline, duration_ms, door_open_deg})` | 페이지 로드마다 항상 재생 — **v2.3.1: `prefers-reduced-motion: reduce`여도 정지 화면으로 건너뛰지 않고 항상 10.0초 재생**(app.js가 홈 진입일 때만 호출 · `#/book/<id>` 직접 진입 제외) |
 | `play(opts)` · `dismiss()` | 다시 보기(🚪) · 건너뛰기 |
 | `debug()` | `{state, ms, p, open, burst, fade, duration, active}` |
 

@@ -1,10 +1,12 @@
-/* 책을 나누다 · 모두의 도서관 — app.js (v2.3 · 2027-01-01)
+/* 책을 나누다 · 모두의 도서관 — app.js (v2.3.1 · 2027-01-01)
  * 한국어 완역 고전 49권(페이지형 읽기 전용 리더) + 실제 성우 MP3 오디오북 완역해설 7종(140트랙)
  * 해시 라우트: #/ (홈) · #/g/<genre> · #/book/<id>
  * 전역 모듈: HaebomAudio(modules/audiobook-player.js) · HaebomReader(modules/book-reader.js)
  *            HaebomGuard(modules/content-guard.js) · HaebomMonetization · HaebomCommunity
  *            HaebomI18n(10개 언어) · HaebomIntro(황금빛 문 오프닝 10초)
  * v2.3: 리더 책갈피(hb23.bookmarks.v1) — 홈 '🔖 내 책갈피' 바로가기 코너 · 도서 카드 🔖 N 배지
+ * v2.3.1: 황금빛 문 오프닝 무조건 기본 재생 — 홈 진입(#/, ?v=…, 빈 hash)이면 OS 모션 설정과 무관하게 항상 1회 재생
+ *         (#/book/<id> 직접 진입만 오프닝 없이 리더로 직행 · 내 책갈피 카드 클릭은 HaebomReader.open 직행으로 그대로 유지)
  * 브랜드 표기·기본 언어는 config/site.json 한 곳에서 바꾼다.
  */
 (function () {
@@ -92,7 +94,9 @@
         bindBookmarkHomeActions();
         route();
         HaebomCommunity.detect().then(footerStatus);
-        if (window.HaebomIntro) window.HaebomIntro.autoPlay(introOpts());
+        // v2.3.1: 최상위 홈 진입이면 항상 autoPlay 1회(스토리지 스킵 없음).
+        //         #/book/<id> 직접 진입만 오프닝 없이 리더로 직행(v2.3 동작 보존).
+        if (window.HaebomIntro && shouldAutoPlayIntro()) window.HaebomIntro.autoPlay(introOpts());
       });
     }).catch(function (err) {
       VIEW.innerHTML = '<div class="wrap" style="padding:48px 0;color:#f7f1e3"><h1 style="font-family:Georgia,serif">서재를 불러오지 못했습니다</h1>' +
@@ -116,6 +120,13 @@
       duration_ms: ic.duration_ms || 10000,
       door_open_deg: ic.door_open_deg || 82
     };
+  }
+
+  /** v2.3.1 — 홈 진입(#/, 빈 hash, ?v=…, #/g/…)은 항상 오프닝 재생. 책 리더 직접 진입(#/book/<id>)만 예외 */
+  function shouldAutoPlayIntro() {
+    var r = parseHash();
+    if (r.name === "book" && r.id && S.byId[r.id]) return false;
+    return true;
   }
 
   function setMeta(attr, name, content) {

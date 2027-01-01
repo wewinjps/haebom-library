@@ -118,7 +118,7 @@
  "donate.ready": "coming soon",
  "footer.community_local": "Community backend: shared server connection prepared (not deployed/under maintenance) — running in this-device trial mode",
  "footer.community_shared": "Community backend: shared server connected (donjul-api)",
- "footer.line1": "<b>{brand} v2.3</b> · {n} Korean classics · zero payment · no sign-up",
+ "footer.line1": "<b>{brand} v2.3.1</b> · {n} Korean classics · zero payment · no sign-up",
  "footer.line2": "Text: Project Gutenberg · Wikisource public-domain editions · Publisher: Haebom · Audiobooks: 140 real-voice MP3 tracks",
  "footer.site_id": " · site_id={id}",
  "fund.aria": "Books Shared Book & Sharing Fund",

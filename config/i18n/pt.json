@@ -118,7 +118,7 @@
  "donate.ready": "em preparação",
  "footer.community_local": "Backend da comunidade: conexão com servidor compartilhado preparada (não publicado/em manutenção) — modo de teste neste aparelho",
  "footer.community_shared": "Backend da comunidade: servidor compartilhado conectado (donjul-api)",
- "footer.line1": "<b>{brand} v2.3</b> · {n} clássicos em coreano · sem pagamento · sem cadastro",
+ "footer.line1": "<b>{brand} v2.3.1</b> · {n} clássicos em coreano · sem pagamento · sem cadastro",
  "footer.line2": "Texto: edições em domínio público do Project Gutenberg e Wikisource · Editora: Haebom · Audiolivros: 140 faixas MP3 com voz real",
  "footer.site_id": " · site_id={id}",
  "fund.aria": "Caixinha de livros e doações de Livros Compartilhados",

@@ -691,11 +691,18 @@ html.intro-lock, html.intro-lock body { overflow: hidden !important; }
   position: fixed; z-index: 30; left: 50%; top: 63%;
   transform: translate(-50%, -50%); width: min(440px, 76vw); text-align: center;
 }
-.intro__bar { height: 4px; border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, .16); box-shadow: 0 0 0 1px rgba(214, 184, 126, .28); }
+/* v2.3.1: 7~9.2초 황금빛 폭발 클라이맥스에서도 하단 로딩 텍스트가 빛에 묻히지 않도록 웜다크 스크림 보강 */
+.intro__progress::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 132%; height: 200%;
+  transform: translate(-50%, -50%); pointer-events: none;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(6, 4, 2, .64) 0%, rgba(6, 4, 2, .40) 48%, rgba(6, 4, 2, 0) 78%);
+  filter: blur(5px);
+}
+.intro__bar { height: 4px; border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, .16); box-shadow: 0 0 0 1px rgba(214, 184, 126, .34), 0 1px 6px rgba(0, 0, 0, .55); }
 .intro__fill { display: block; height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #b9883a 0%, #ffe6a6 55%, #fff8de 100%); box-shadow: 0 0 14px rgba(255, 222, 150, .85); }
-.intro__meta { display: flex; justify-content: center; align-items: baseline; gap: 7px; margin-top: 9px; font-size: 12.5px; letter-spacing: .1em; color: #f3e6c4; text-shadow: 0 1px 8px rgba(0, 0, 0, .85); }
+.intro__meta { display: flex; justify-content: center; align-items: baseline; gap: 7px; margin-top: 9px; font-size: 12.5px; letter-spacing: .1em; color: #fbf1d9; text-shadow: 0 1px 2px rgba(0, 0, 0, .98), 0 0 7px rgba(0, 0, 0, .95), 0 0 16px rgba(8, 5, 2, .85), 0 0 26px rgba(8, 5, 2, .7); }
 .intro__dot { opacity: .7; }
-.intro__pct { font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .04em; color: #ffefc4; }
+.intro__pct { font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .04em; color: #fff6da; text-shadow: 0 1px 2px rgba(0, 0, 0, .98), 0 0 8px rgba(0, 0, 0, .95), 0 0 16px rgba(8, 5, 2, .85); }
 
 @media (max-width: 640px) {
   .intro__skip { top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); padding: 8px 13px; font-size: 12px; }

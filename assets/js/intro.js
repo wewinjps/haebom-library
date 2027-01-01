@@ -1,5 +1,5 @@
 /*!
- * 책을 나누다 — intro.js  (v2.2 · 2027-01-01)
+ * 책을 나누다 — intro.js  (v2.3.1 · 2027-01-01)
  * ─────────────────────────────────────────────────────────────
  * 황금빛 도서관 문 오프닝 — 매 접속(최상위 진입/새로고침)마다 항상 10.0초 재생
  *   0.0 ~ 7.0s   닫힌 문 중앙 틈새에서 황금빛이 번지며 양문이 천천히 열림
@@ -12,7 +12,9 @@
  *   HaebomIntro.play(opts)                               ← 다시 보기
  *   HaebomIntro.dismiss()                                ← 즉시 닫기(건너뛰기 ×)
  *   HaebomIntro.debug()                                  ← 테스트용 상태
- *   prefers-reduced-motion 은 정지 화면(모션 없음)으로 존중
+ *   v2.3.1: OS/브라우저의 '애니메이션 줄이기'(prefers-reduced-motion: reduce) 설정과
+ *           무관하게 최상위 홈 진입 시 항상 10.0초 황금빛 문 연출을 재생한다(사용자 지시).
+ *           우측 × 건너뛰기 · Esc 접근성 수단은 그대로 유지.
  */
 (function (root) {
   "use strict";
@@ -223,19 +225,8 @@
 
     try { el.querySelector(".intro__skip").focus({ preventScroll: true }); } catch (e) {}
 
-    if (prefersReduced()) {
-      // 모션 최소화: 회전·파티클 없이 '열린 서재' 정지 화면만 보여 주고 버튼으로 닫는다.
-      mode = "static";
-      setVar("--open", String(OPEN_MAX)); setVar("--k", "1"); setVar("--glow", "0.6");
-      setVar("--bloom", "0.5"); setVar("--title", "1"); setVar("--fade", "1"); setVar("--burst", "0");
-      el.setAttribute("data-state", "static");
-      var f = el.querySelector(".intro__fill"); if (f) f.style.width = "100%";
-      var pc = el.querySelector(".intro__pct"); if (pc) pc.textContent = "100%";
-      var br = el.querySelector(".intro__bar"); if (br) br.setAttribute("aria-valuenow", "100");
-      dust.stop();
-      return;
-    }
-
+    // v2.3.1: prefers-reduced-motion: reduce 여도 정지 화면으로 건너뛰지 않고
+    //          항상 10.0초 실제 애니메이션(play)으로 재생한다. (건너뛰기 × · Esc 는 유지)
     mode = "play";
     startTs = 0; raf = 0;
     try { el.dataset.start = String(performance.now()); el.dataset.end = ""; } catch (e) {}
@@ -328,9 +319,8 @@
     setTimeout(function () { if (!active) { hideNow(); try { window.scrollTo(0, 0); } catch (e) {} } }, 320);
   }
 
-  /** 페이지 로드마다 항상 재생 — 세션 스킵 없음 */
+  /** 페이지 로드마다 항상 재생 — 세션 스킵 없음 · prefers-reduced-motion 이어도 항상 재생(v2.3.1) */
   function autoPlay(opts) {
-    if (prefersReduced()) { return false; }
     start(opts || {});
     return true;
   }
@@ -361,7 +351,7 @@
   }
 
   root.HaebomIntro = {
-    version: "2.2.0",
+    version: "2.3.1",
     DURATION: DUR,
     KEY: SS_KEY,
     autoPlay: autoPlay,

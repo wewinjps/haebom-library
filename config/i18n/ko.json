@@ -118,7 +118,7 @@
  "donate.ready": "준비 중",
  "footer.community_local": "커뮤니티 백엔드: 공유 서버 연동 준비됨 (미배포/점검) — 이 기기 체험 모드로 동작",
  "footer.community_shared": "커뮤니티 백엔드: 공유 서버 연결됨 (donjul-api)",
- "footer.line1": "<b>{brand} v2.3</b> · 한국어 완역 고전 {n}권 · 결제 0원 · 회원가입 0건",
+ "footer.line1": "<b>{brand} v2.3.1</b> · 한국어 완역 고전 {n}권 · 결제 0원 · 회원가입 0건",
  "footer.line2": "원문: Project Gutenberg·Wikisource 공개 정본(퍼블릭 도메인) · 출판: 해봄 (Haebom) · 오디오북: 실제 성우 MP3 140트랙",
  "footer.site_id": " · site_id={id}",
  "fund.aria": "책을 나누다 도서·나눔 모금함",
