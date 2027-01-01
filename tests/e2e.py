@@ -167,7 +167,7 @@ def main():
         saved = page.evaluate("() => JSON.parse(localStorage.getItem('hb21.audio.v1') || 'null')")
         check("audiobook_resume_saved", bool(saved and saved.get("bookId") == "audio-allen"), saved)
         # 타이머/시트 닫고 정지
-        page.evaluate("() => { window.HaebomAudio.toggleSheet(false); window.HaebomAudio.pause(); }")
+        page.evaluate("() => { window.HaebomAudio.toggleSheet(false); window.HaebomAudio.pause(); window.HaebomAudio.close(); }")
         page.wait_for_timeout(300)
 
         # ── 3) 책 상세 + PDF 미리보기 ──
