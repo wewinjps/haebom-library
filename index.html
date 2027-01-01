@@ -39,7 +39,8 @@
 <script>
   (function () {
     var h = document.documentElement;
-    if (/^#\/book\/[^/]+/.test(location.hash)) h.classList.add('is-direct-book');
+    // v3.0: 책 리더·계정·내 서재·작은도서관 직접 진입, 이메일 재설정 링크(?hb3_reset=)는 오프닝 없이 직행
+    if (/^#\/(book\/[^/]+|account|my-library|lib\/)/.test(location.hash) || /[?&]hb3_reset=/.test(location.search || "")) h.classList.add('is-direct-book');
     else h.classList.add('intro-booting');
   })();
 </script>
@@ -56,7 +57,7 @@
   }, 3000);
 </script>
 <noscript><style>#intro-boot-curtain{display:none !important}html.intro-booting header.topbar,html.intro-booting main#view,html.intro-booting footer.site-footer{visibility:visible !important}</style></noscript>
-<link rel="stylesheet" href="assets/css/app.css?v=232">
+<link rel="stylesheet" href="assets/css/app.css?v=300">
 </head>
 <body>
 <div id="intro-boot-curtain" aria-hidden="true"></div>
@@ -72,6 +73,7 @@
       </span>
     </a>
     <div class="topbar__right">
+      <a class="icon-btn" id="account-btn" href="#/account" data-testid="account-btn" title="로그인 · 회원가입" aria-label="로그인 · 회원가입"><span aria-hidden="true">👤</span></a>
       <button type="button" class="icon-btn" id="intro-replay" data-testid="intro-replay" data-i18n-title="top.replay" data-i18n-aria="top.replay" title="오프닝 다시 보기" aria-label="오프닝 다시 보기"><span aria-hidden="true">🚪</span></button>
       <select id="lang-select" class="lang-select" data-testid="lang-select" data-i18n-aria="top.lang_label" data-i18n-title="top.lang_label" aria-label="언어 선택" title="언어 선택">
         <option value="ko">한국어</option>
@@ -99,10 +101,17 @@
 
 <footer class="site-footer">
   <div class="wrap">
-    <p data-i18n-html="footer.line1"><b>책을 나누다 v2.3.2</b> · 한국어 완역 고전 56권 · 결제 0원 · 회원가입 0건</p>
+    <p data-i18n-html="footer.line1"><b>책을 나누다 v3.0</b> · 한국어 완역 고전 56권 · 결제 0원 · 회원가입 선택(비회원 열람 가능)</p>
     <p data-i18n="footer.line2">원문: Project Gutenberg·Wikisource 공개 정본(퍼블릭 도메인) · 출판: 해봄 (Haebom) · 오디오북: 실제 성우 MP3 140트랙</p>
-    <p id="footer-funding">운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 전액 기부 예정</p>
-    <p id="footer-legal">※ 일반 법인(주식회사) 매출 기부 방식이므로 이용자의 연말정산 기부금 소득·세액공제는 적용되지 않습니다.</p>
+    <p id="footer-funding">운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 공익 적립금 전환 예정</p>
+    <p id="footer-legal">※ 일반 법인(주식회사)의 수익 환원 방식이며, 이용자의 연말정산 세액공제 대상이 아닙니다.</p>
+    <nav class="footer-nav" aria-label="서비스 링크">
+      <a href="#/my-library" data-testid="footer-my-library">📚 내 서재</a>
+      <a href="#/lib/dg-dalbit" data-testid="footer-lib">🏛️ 작은도서관 (예시)</a>
+      <a href="#/lib/dg-dalbit/ledger" data-testid="footer-ledger">📜 도서지원 원장 (예시)</a>
+      <a href="#/account" data-testid="footer-account">👤 로그인 · 회원가입</a>
+      <button type="button" class="footer-linkbtn" id="legal-notice-btn" data-testid="legal-notice-btn">⚖️ 법적 고지 · 운영 원칙</button>
+    </nav>
     <p id="footer-status"></p>
   </div>
 </footer>
@@ -111,9 +120,13 @@
 <script src="modules/monetization-slots.js"></script>
 <script src="modules/haebom-community.js"></script>
 <script src="assets/js/i18n.js"></script>
-<script src="assets/js/intro.js?v=232"></script>
+<script src="assets/js/intro.js?v=300"></script>
 <script src="modules/book-reader.js?v=23"></script>
 <script src="modules/content-guard.js"></script>
-<script src="assets/js/app.js?v=232"></script>
+<script src="modules/hb3-core.js?v=300"></script>
+<script src="modules/hb3-auth.js?v=300"></script>
+<script src="modules/hb3-my.js?v=300"></script>
+<script src="modules/hb3-library.js?v=300"></script>
+<script src="assets/js/app.js?v=300"></script>
 </body>
 </html>

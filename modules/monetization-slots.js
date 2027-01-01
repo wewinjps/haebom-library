@@ -204,7 +204,7 @@
       slot.setAttribute("data-ad-provider", prov);
       body.appendChild(buildProviderUnit(prov));
       slot.appendChild(body);
-      slot.appendChild(el("div", "ad-slot__foot", L("ad.donated", labels.donated || "운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 전액 기부 예정")));
+      slot.appendChild(el("div", "ad-slot__foot", L("ad.donated", labels.donated || "운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 공익 적립금 전환 예정")));
       return slot;
     }
 
@@ -228,7 +228,7 @@
 
     slot.appendChild(body);
 
-    var foot = el("div", "ad-slot__foot", L("ad.donated", labels.donated || "운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 전액 기부 예정"));
+    var foot = el("div", "ad-slot__foot", L("ad.donated", labels.donated || "운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 공익 적립금 전환 예정"));
     slot.appendChild(foot);
     return slot;
   }
@@ -236,7 +236,7 @@
   function fmtWon(n) { return (Number(n) || 0).toLocaleString("ko-KR"); }
 
   /**
-   * 「책을 나누다 도서·나눔 모금함」 자발적 자율 모금 카드(공용 모듈).
+   * 「책을 나누다 도서·나눔 안내함」 자발적 자율 모금 카드(공용 모듈).
    * config.donation_box 한 곳으로 문구·금액 칩·목표·법적 고지를 바꾼다.
    * · 실제 결제·기부 집행은 잠금: config.donation_box.unlocked_url 이 비어 있으면 버튼은 항상 disabled.
    * · 선택한 금액 칩은 화면 표시만 바꾸며 어떤 결제 요청도 보내지 않는다.
@@ -249,12 +249,12 @@
     var box = el("section", "fundbox");
     box.setAttribute("data-testid", "fundbox");
     box.setAttribute("data-donation-locked", unlocked ? "false" : "true");
-    box.setAttribute("aria-label", L("fund.aria", d.title || "책을 나누다 도서·나눔 모금함"));
+    box.setAttribute("aria-label", L("fund.aria", d.title || "책을 나누다 도서·나눔 안내함"));
 
     var head = el("div", "fundbox__head");
     head.appendChild(el("span", "fundbox__badge", L("fund.badge", d.badge || "자발적 나눔")));
     var ht = el("div", "fundbox__heading");
-    ht.appendChild(el("h3", "fundbox__title", L("fund.title", d.title || "책을 나누다 도서·나눔 모금함")));
+    ht.appendChild(el("h3", "fundbox__title", L("fund.title", d.title || "책을 나누다 도서·나눔 안내함")));
     ht.appendChild(el("p", "fundbox__tagline", L("fund.tagline", d.tagline || "책 무료로 읽고 성의껏")));
     head.appendChild(ht);
     box.appendChild(head);
@@ -326,7 +326,7 @@
 
     // v2.0 — 기부금 사용처 · 일반 사이트 모금액 배분 고지
     if (d.use_of_funds !== false) {
-      var useTxt = L("fund.use_of_funds", d.use_of_funds || "기부금은 전액 작은도서관 책 구입자금으로 쓰입니다 (㈜선행 이익 0원 · 협약 후 가동 예정, 연말정산 소득·세액공제 불가)");
+      var useTxt = L("fund.use_of_funds", d.use_of_funds || "공익 적립금은 도서 구입 지원 집행으로 작은도서관 책 구입에 쓰입니다 (㈜선행 이익 0원 · 협약 후 가동 예정 · 지원 예정액·지원 배정액·도서 구입 지원 집행 용어만 사용)");
       var useP = el("p", "fundbox__use", useTxt);
       useP.setAttribute("data-testid", "fundbox-use");
       box.appendChild(useP);
@@ -340,7 +340,7 @@
 
     var cta;
     if (!unlocked) {
-      cta = el("button", "fundbox__pay", L("fund.cta_locked", d.cta_locked || "준비 중 — ㈜선행 설립·기부금품법 등록 요건 확인 후 개통"));
+      cta = el("button", "fundbox__pay", L("fund.cta_locked", d.cta_locked || "준비 중 — ㈜선행 설립·운영 요건 확인 후 개통"));
       cta.type = "button";
       cta.disabled = true;
       cta.setAttribute("aria-disabled", "true");
@@ -372,7 +372,7 @@
     var wrap = el("div", "donation-box");
     wrap.setAttribute("data-donation-enabled", enabled ? "true" : "false");
 
-    var label = L("donate.label", d.label || "소액 이용료·기부 참여");
+    var label = L("donate.label", d.label || "소액 이용료·나눔 참여");
     var btn = el("button", "donate-btn", enabled
       ? label + " (" + L("fund.chip", (d.amount_krw || 1000).toLocaleString("ko-KR") + "원", { amount: (d.amount_krw || 1000).toLocaleString("ko-KR") }) + ")"
       : label + " · " + L("donate.ready", "준비 중"));

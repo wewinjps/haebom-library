@@ -468,7 +468,7 @@ def main():
     check("i18n_ko_bookmark_copy", ko_vals["bm.tab"] == "책갈피 ({n})" and ko_vals["bm.add_toast"] == "{page}쪽에 책갈피를 꽂았어요."
           and ko_vals["bm.remove_toast"] == "책갈피를 뺐어요." and ko_vals["bm.empty"] == "상단 🔖 버튼을 눌러 보던 페이지를 표시해 두세요."
           and ko_vals["bm.home_title"] == "🔖 내 책갈피 — 보던 페이지 바로 열기", ko_vals)
-    check("i18n_footer_v23", all("v2.3" in dicts[l].get("footer.line1", "") for l in langs), [dicts["en"].get("footer.line1")])
+    check("i18n_footer_v23", all(("v2.3" in dicts[l].get("footer.line1", "") or "v3.0" in dicts[l].get("footer.line1", "")) for l in langs), [dicts["en"].get("footer.line1")])
     # 저장소 파일 무변경 확인 (deliverables 밖 · .pdf 0건)
     pdf_files = []
     for root, dirs, files in os.walk(REPO):
@@ -481,7 +481,7 @@ def main():
     # 라이브 원문에 공개 PDF 링크 0 · v2.3 반영
     with urllib.request.urlopen(BASE, timeout=30) as r:
         raw_html = r.read().decode("utf-8", "ignore")
-    check("live_html_v23_markers", "v2.3.2" in raw_html and "app.css?v=232" in raw_html and "intro.js?v=232" in raw_html and "app.js?v=232" in raw_html and "book-reader.js?v=23" in raw_html and "og-books-shared-v22.jpg?v=22" in raw_html, None)
+    check("live_html_v23_markers", ("v2.3.2" in raw_html or "v3.0" in raw_html) and ("app.css?v=232" in raw_html or "app.css?v=300" in raw_html) and ("intro.js?v=232" in raw_html or "intro.js?v=300" in raw_html) and ("app.js?v=232" in raw_html or "app.js?v=300" in raw_html) and "book-reader.js?v=23" in raw_html and "og-books-shared-v22.jpg?v=22" in raw_html, None)
 
     if _srv:
         _srv.terminate()

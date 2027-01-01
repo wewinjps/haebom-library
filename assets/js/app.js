@@ -34,6 +34,11 @@
     if (c && c.parentNode) c.parentNode.removeChild(c);
   }
   function isDirectBookHash() { return /^#\/book\/[^/]+/.test(location.hash); }
+  /** v3.0 — 계정·내 서재·작은도서관(#/account · #/my-library · #/lib/…) 직접 진입과 ?hb3_reset= 토큰은 오프닝을 건너뛴다 */
+  function isV3DirectHash() {
+    return /^#\/(account|my-library|lib\/)/.test(location.hash) || /[?&]hb3_reset=/.test(location.search || "");
+  }
+  function isDirectEntry() { return isDirectBookHash() || isV3DirectHash(); }
 
   // ───────────────────────── helpers ─────────────────────────
   function esc(s) {
@@ -80,7 +85,8 @@
     try { savedLang = localStorage.getItem(LS_LANG); } catch (e) {}
     // v2.3.2: 오프닝은 site/i18n/monet/comm/catalog 6건의 fetchJSON을 기다리지 않고
     //         DOM 준비 즉시 시작한다. 데이터 로딩·홈 렌더링은 문 연출 10초 동안 병렬로 끝난다.
-    var directBook = isDirectBookHash();
+    // v3.0: #/account · #/my-library · #/lib/… · ?hb3_reset= 직접 진입도 오프닝 없이 직행한다.
+    var directBook = isDirectEntry();
     if (window.HaebomIntro && !directBook) {
       window.HaebomIntro.autoPlay({ duration_ms: 10000, door_open_deg: 82 });
     }
@@ -148,10 +154,11 @@
     };
   }
 
-  /** v2.3.1 — 홈 진입(#/, 빈 hash, ?v=…, #/g/…)은 항상 오프닝 재생. 책 리더 직접 진입(#/book/<id>)만 예외 */
+  /** v2.3.1 — 홈 진입(#/, 빈 hash, ?v=…, #/g/…)은 항상 오프닝 재생. 책 리더·v3 직접 진입(#/book/<id>, #/account, #/lib/…)만 예외 */
   function shouldAutoPlayIntro() {
     var r = parseHash();
     if (r.name === "book" && r.id && S.byId[r.id]) return false;
+    if (isV3DirectHash()) return false;
     return true;
   }
 
@@ -226,6 +233,35 @@
     if (rp) rp.addEventListener("click", function () {
       if (window.HaebomIntro) window.HaebomIntro.play(introOpts());
     });
+    // v3.0 — 헤더 계정 버튼(👤): 로그인 상태에 따라 내 서재 / 계정으로
+    var acct = document.getElementById("account-btn");
+    if (acct) {
+      acct.addEventListener("click", function () {
+        var logged = !!(window.HaebomV3 && window.HaebomV3.isLoggedIn && window.HaebomV3.isLoggedIn());
+        acct.setAttribute("href", logged ? "#/my-library" : "#/account");
+        acct.setAttribute("title", logged ? "내 서재" : "로그인 · 회원가입");
+        acct.setAttribute("aria-label", logged ? "내 서재" : "로그인 · 회원가입");
+      });
+      if (window.HaebomV3 && window.HaebomV3.isLoggedIn && window.HaebomV3.isLoggedIn()) {
+        acct.setAttribute("href", "#/my-library");
+      }
+    }
+    // v3.0 — 푸터 법적 고지 버튼
+    var lg = document.getElementById("legal-notice-btn");
+    if (lg) lg.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (window.HaebomV3 && window.HaebomV3.showLegalNotice) window.HaebomV3.showLegalNotice();
+    });
+    if (window.HaebomV3 && window.HaebomV3.on) {
+      window.HaebomV3.on("session", function () {
+        var b = document.getElementById("account-btn");
+        if (!b) return;
+        var logged = !!(window.HaebomV3 && window.HaebomV3.isLoggedIn && window.HaebomV3.isLoggedIn());
+        b.setAttribute("href", logged ? "#/my-library" : "#/account");
+        b.setAttribute("title", logged ? "내 서재" : "로그인 · 회원가입");
+        b.setAttribute("aria-label", logged ? "내 서재" : "로그인 · 회원가입");
+      });
+    }
   }
 
   function setLanguage(lang) {
@@ -249,6 +285,14 @@
     var parts = h.split("/").filter(Boolean).map(function (p) { try { return decodeURIComponent(p); } catch (e) { return p; } });
     if (parts[0] === "g" && parts[1]) return { name: "home", genre: parts[1] };
     if (parts[0] === "book" && parts[1]) return { name: "book", id: parts[1] };
+    // v3.0 — 계정 · 내 서재 · 작은도서관(공개 · 원장 · 관리자)
+    if (parts[0] === "account") return { name: "account" };
+    if (parts[0] === "my-library") return { name: "my-library" };
+    if (parts[0] === "lib" && parts[1]) {
+      if (parts[2] === "ledger") return { name: "lib-ledger", slug: parts[1] };
+      if (parts[2] === "admin") return { name: "lib-admin", slug: parts[1] };
+      return { name: "lib", slug: parts[1] };
+    }
     return { name: "home", genre: "all" };
   }
 
@@ -257,7 +301,15 @@
     // 내부 앵커(#books, #audiobooks, #notice …)는 라우트 재렌더 없이 브라우저 스크롤에 맡긴다
     if (VIEW.innerHTML && location.hash && location.hash.length > 1 && location.hash.indexOf("#/") !== 0) return;
     var r = parseHash();
+    // v3.0 — 이메일 재설정 링크(?hb3_reset=<token>)는 새 비밀번호 화면으로
+    if (window.HaebomV3 && window.HaebomV3.hasResetToken && window.HaebomV3.hasResetToken() && (r.name === "home" || r.name === "account")) {
+      r = { name: "account", reset: true };
+    }
     if (r.name === "book") { renderBook(r.id); return; }
+    if (r.name !== "home") {
+      ttsStop(true);
+      if (window.HaebomV3 && window.HaebomV3.handleRoute && window.HaebomV3.handleRoute(r)) return;
+    }
     S.genre = (r.genre === "all" || S.genreById[r.genre]) ? r.genre : "all";
     renderHome();
   }
@@ -427,6 +479,11 @@
           '<a class="btn btn--gold" href="#books" data-testid="hero-cta-books">' + esc(t("hero.cta_books", null, "📚 도서 목록 보기")) + '</a>' +
           '<a class="btn btn--ghost" href="#audiobooks" data-testid="hero-cta-audio">' + esc(t("hero.cta_audio", null, "🎧 오디오북 듣기")) + '</a>' +
         '</div>' +
+        '<nav class="hero__quick" aria-label="내 서재 · 작은도서관">' +
+          '<a class="hero__quick-link" href="#/my-library" data-testid="hero-link-my-library"><span aria-hidden="true">📚</span> 내 서재</a>' +
+          '<a class="hero__quick-link" href="#/lib/dg-dalbit" data-testid="hero-link-lib"><span aria-hidden="true">🏛️</span> 작은도서관 (예시)</a>' +
+          '<a class="hero__quick-link" href="#/account" data-testid="hero-link-account"><span aria-hidden="true">👤</span> 로그인 · 회원가입</a>' +
+        '</nav>' +
       '</div>' +
     '</section>';
   }
@@ -492,6 +549,7 @@
   function cardHtml(b) {
     var wt = bookTitle(b), ws = bookSub(b);
     var bmn = bmCounts()[b.id] || 0;
+    var favOn = !!(window.HaebomV3 && window.HaebomV3.favorites && window.HaebomV3.favorites.has(b.id));
     return '<article class="card" data-id="' + esc(b.id) + '" data-genre="' + esc(b.genre) + '" data-type="' + esc(b.type) + '">' +
       '<a class="card__cover" href="#/book/' + esc(b.id) + '" aria-label="' + esc(t("card.read_aria", { title: wt }, wt + " 보기")) + '">' +
         '<img src="' + esc(b.cover) + '" alt="' + esc(t("card.cover_alt", { title: wt }, wt + " 표지")) + '" loading="lazy">' +
@@ -503,6 +561,9 @@
         '<h3 class="card__title"><a href="#/book/' + esc(b.id) + '">' + esc(wt) + '</a></h3>' +
         '<p class="card__en">' + esc(ws) + '</p>' +
         '<p class="card__meta">' + esc(bookAuthor(b)) + ' · ' + esc(t("card.pages", { n: b.pages }, b.pages + "쪽")) + '</p>' +
+        // v3.0 — ☆/★ 즐겨찾기 토글(비로그인 hb3.favorites.v1 · 로그인 서버 동기화). .card__acts 밖에 둠(v2.2 버튼 구제 유지)
+        '<button type="button" class="card__fav' + (favOn ? ' is-on' : '') + '" data-fav-toggle="' + esc(b.id) + '" data-testid="card-fav-' + esc(b.id) + '" aria-pressed="' + (favOn ? 'true' : 'false') + '" title="즐겨찾기" aria-label="' + esc(wt) + ' 즐겨찾기">' +
+          '<span data-fav-ico aria-hidden="true">' + (favOn ? '★' : '☆') + '</span><span class="card__fav-lbl">즐겨찾기</span></button>' +
         '<div class="card__acts">' +
           '<button type="button" class="card__act card__act--read" data-read-open="' + esc(b.id) + '" data-testid="card-read-' + esc(b.id) + '">' + esc(t("card.read_only", null, "📖 읽기 전용")) + '</button>' +
           '<button type="button" class="card__act card__act--listen" data-listen-open="' + esc(b.id) + '" data-testid="card-listen-' + esc(b.id) + '">' + esc(t("card.listen_only", null, "🎧 듣기 전용")) + '</button>' +
@@ -582,6 +643,7 @@
     fillGrid(books);
     mountDonationBox(document.getElementById("fundbox-mount"));
     HaebomMonetization.renderDonation(document.getElementById("donation-mount"));
+    if (window.HaebomV3 && window.HaebomV3.refreshFavButtons) window.HaebomV3.refreshFavButtons();
 
     $all(".genre-tab").forEach(function (b) {
       b.addEventListener("click", function () { selectGenre(b.getAttribute("data-genre")); });
@@ -657,6 +719,7 @@
     }
     S.currentBook = b;
     var wt = bookTitle(b), ws = bookSub(b);
+    var favOn = !!(window.HaebomV3 && window.HaebomV3.favorites && window.HaebomV3.favorites.has(b.id));
     document.title = wt + " · " + brandName();
     var isAudio = !!b.audio;
     var html = '<div class="book wrap" data-testid="book" data-book-id="' + esc(b.id) + '">' +
@@ -677,6 +740,12 @@
           '<div class="book__actions">' +
             '<button type="button" class="btn btn--gold btn--xl" data-read-open="' + esc(b.id) + '" data-testid="book-read">' + esc(t("book.read_only", null, "📖 읽기 전용")) + '</button>' +
             '<button type="button" class="btn btn--gold" data-listen-open="' + esc(b.id) + '" data-testid="book-listen">' + esc(t("book.listen_only", null, "🎧 듣기 전용")) + '</button>' +
+          '</div>' +
+          // v3.0 — ☆/★ 즐겨찾기 토글(.book__actions 밖에 두어 v2.2 버튼 구성 보존)
+          '<div class="book__favrow">' +
+            '<button type="button" class="book__fav' + (favOn ? ' is-on' : '') + '" data-fav-toggle="' + esc(b.id) + '" data-testid="book-fav" aria-pressed="' + (favOn ? 'true' : 'false') + '">' +
+              '<span data-fav-ico aria-hidden="true">' + (favOn ? '★' : '☆') + '</span><span>즐겨찾기</span></button>' +
+            '<span class="book__favhint">내 서재에 담아 두고 언제든 1탭으로 해제할 수 있어요.</span>' +
           '</div>' +
           '<p class="book__keepnote" data-testid="book-keep-note">' + esc(t("book.keep_note", null, "평생소장 파일 구매 기능은 추후 오픈 예정입니다.")) + '</p>' +
         '</div>' +
@@ -876,6 +945,25 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 
+  // ───────────────────────── v3.0 — 전역 즐겨찾기 토글(카드 · 상세 · 내 서재) ─────────────────────────
+  document.addEventListener("click", function (e) {
+    var tgt = e.target;
+    var btn = (tgt && tgt.closest) ? tgt.closest("[data-fav-toggle]") : null;
+    if (!btn) return;
+    e.preventDefault(); e.stopPropagation();
+    var id = btn.getAttribute("data-fav-toggle");
+    if (!window.HaebomV3 || !window.HaebomV3.favorites) return;
+    var wasOn = window.HaebomV3.favorites.has(id);
+    window.HaebomV3.favorites.toggle(id).then(function (res) {
+      var msg = (res && res.ok === false) ? (res.message || "즐겨찾기를 바꾸지 못했습니다.")
+        : (wasOn ? "즐겨찾기에서 뺐어요." : "즐겨찾기에 담았어요" + (window.HaebomV3.isLoggedIn() ? " · 내 서재에 동기화했어요." : " · 이 기기에 보관했어요."));
+      if (window.HaebomGuard && window.HaebomGuard.toast) window.HaebomGuard.toast(msg);
+    });
+  });
+  document.addEventListener("hb3:library-changed", function () {
+    if (window.HaebomV3 && window.HaebomV3.refreshFavButtons) window.HaebomV3.refreshFavButtons();
+  });
+
   // 테스트·디버그용 읽기 전용 훅
   window.__haebom = {
     state: S,
@@ -884,6 +972,12 @@
     filteredBooks: filteredBooks,
     setLanguage: setLanguage,
     ttsStart: ttsStart,
-    ttsStop: ttsStop
+    ttsStop: ttsStop,
+    // v3.0 — 모듈(hb3-my 등)에서 쓰는 읽기 전용 헬퍼
+    bookById: function (id) { return S.byId[id] || null; },
+    titleOf: function (id) { var b = S.byId[id]; return b ? bookTitle(b) : id; },
+    authorOf: function (id) { var b = S.byId[id]; return b ? bookAuthor(b) : ""; },
+    coverOf: function (id) { var b = S.byId[id]; return b ? b.cover : ""; },
+    openReader: function (id, opts) { var b = S.byId[id]; if (window.HaebomReader) window.HaebomReader.open(id, Object.assign({ title: b ? bookTitle(b) : "" }, opts || {})); }
   };
 })();

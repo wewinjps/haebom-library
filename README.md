@@ -1,4 +1,4 @@
-# 책을 나누다 · 모두의 도서관 (v2.3.2)
+# 책을 나누다 · 모두의 도서관 (v3.0)
 
 > **책으로 세상을 잇는 사회적 가치 플랫폼**
 > https://wewinjps.github.io/haebom-library/
@@ -8,6 +8,13 @@
 
 - 첫 화면: **매 접속(페이지 로드/새로고침)마다 10.0초 황금빛 문 오프닝** — 0~7.0s 문이 열리며 중앙 버퍼링 바 0→100% · 7.0~9.2s 황금빛 광선·금가루 클라이맥스 · 9.2~10.0s 황금빛이 걷히며 홈 최상단으로 전환 → 도서관 내부 사진형 히어로(`책을 나누다` / `모두의 도서관` / 슬로건). **v2.3.1: OS/브라우저의 '애니메이션 줄이기'(prefers-reduced-motion: reduce) 설정과 무관하게 홈 진입이면 항상 재생**(우측 × · Esc 건너뛰기 유지 · `#/book/<id>` 직접 진입과 `내 책갈피` 카드 클릭만 오프닝 없이 직행)
 - **v2.3.2 (첫 페인트 딥그린 0%)**: `<head>` 인라인 스타일로 `html/body` 배경 `#140d07`(월넛) + `#intro-boot-curtain`(닫힌 문 `doors.jpg` 커튼, `z-index:9998`)이 CSS/JS 로드 전 첫 프레임부터 헤더·메인·푸터 전체를 덮고, `html.intro-booting`으로 헤더/푸터/본문 텍스트를 숨긴다. 오프닝은 6건의 fetchJSON 대기 없이 **DOM 준비 즉시 시작**하고 데이터·홈 렌더링은 문 연출 10초 동안 병렬로 끝난다. 인트로 첫 프레임 후 커튼·`intro-booting` 해제(실패 시 3초 안전장치). `#/book/<id>` 직접 진입은 커튼 미표시.
+- **v3.0 Phase 2 (선택형 계정 · 내 서재 · 작은도서관 시연 · 관리자 CMS)** — 로그인 없이도 56권 무료 열람·오디오북·로컬 책갈피 100% 그대로. 회원가입은 선택(0원·이름/전화 수집 0):
+  - `#/account` 클래식 서재(월넛+골드+양피지) 회원가입·로그인·0원 셀프 비번찾기(1회용 복구코드 `XXXXX-XXXXX` 1회 표시 · 이메일 재설정은 provider none이면 정직 안내 · `?hb3_reset=` 링크) · 회원 탈퇴
+  - 로그인 성공 시 `POST /api/haebom/v3/me/library/merge` 로 비로그인 `hb23.bookmarks.v1` 책갈피·이어읽기를 서버 **내 서재**로 무손실 병합, 이후 즐겨찾기·책갈피·이어읽기 자동 동기화
+  - 도서 카드/상세 `☆/★ 즐겨찾기` 토글(비로그인 `hb3.favorites.v1`, 로그인 서버) · `#/my-library` `즐겨찾기 · 책갈피 · 이어읽기 · 내 소속/QR 연결` 탭에서 1탭 해제
+  - `#/lib/dg-dalbit` **대구 달빛 작은도서관 (가상 예시 · LIB-DG-001)** — 최상단 `[가상 예시 · 실제 제휴 도서관 아님]` 배지 · 7종 섹션(공지·대출 안내·신간 안내·종이책 소개·사서 추천·독서 모임·행사 안내) · QR 2종 SVG · `공익 적립금 · 도서지원 원장` 요약(지원 예정액 170,300원 / 지원 배정액 100,000원 / 도서 구입 지원 집행 100,000원) · `#/lib/dg-dalbit/ledger` 공개 원장
+  - `#/lib/dg-dalbit/admin` 관리자 CMS(LIBRARY_ADMIN/SUPER_ADMIN 만 편집 · 일반 회원은 읽기 전용 안내 · 테마·인사말 PATCH · 7종 CMS CRUD · QR 발급/비활성 · SUPER QA 큐) · `GET /meta/legal-notice` 법적 고지 모달
+  - 금액·원장 문구에는 `공익 적립금 · 도서지원 원장 · 지원 예정액 · 지원 배정액 · 도서 구입 지원 집행` 용어만 사용(서비스 문구에 '기부' 단어 0건 — 법령 인용은 법적 고지 모달 원문에만)
 - 도서 카드: 표지 · 제목 · 원제 · 작가 · 장르 · 쪽수 · **`📖 읽기 전용`(큰 주 버튼) · `🎧 듣기 전용`** — `PDF 저장` 없음
 - 리더(`modules/book-reader.js`): 화면 가득 **1장씩 넘기는 페이지형 e북 리더** — 큰 글자(모바일 19px·데스크톱 20px, A-/A+ 16~26px) · 좌/우 탭·버튼·스와이프·키보드 ←/→ · 하단 `1 / N쪽` 슬라이더 · 목차 시트 · 테마(따뜻한 종이/다크/화이트) · 이어읽기 · 현재 장 TTS
 - **책갈피(v2.3)**: 리더 상단 `🔖` 1탭으로 보던 쪽 저장/해제(금빛 활성 + 토스트) · 리더 `목차 | 책갈피 (N)` 탭 시트에서 `장 제목 · N쪽 · 첫 줄 미리보기` 목록·점프·`×` 삭제 · 홈 히어로 아래 **`🔖 내 책갈피 — 보던 페이지 바로 열기`** 코너(책갈피 1개 이상일 때만) · 도서 카드 금빛 `🔖 N` 배지 · `localStorage["hb23.bookmarks.v1"]`에 `pageIndex · paraIndex · snippet(40자) · chapter · ts` 저장(글자 크기·화면이 바뀌어도 문단 앵커로 위치 복원)
@@ -30,6 +37,12 @@ modules/content-guard.js       복사·저장·인쇄 방지 + 가림막(HaebomG
 modules/audiobook-player.js    MP3 오디오북 플레이어(미니 플레이어 + 트랙 시트)
 modules/monetization-slots.js  광고 슬롯(자체 배너) · 자율 모금함(결제 잠금)
 modules/haebom-community.js    하트·한 줄 서평(로컬 체험 모드 기본)
+modules/hb3-core.js            v3.0 API 클라이언트 · 세션 · 내 서재 동기화(merge/동기화 루프) · 페이지 라우터 · 공용 UI
+modules/hb3-auth.js            #/account 회원가입·로그인·복구코드 재설정·이메일 재설정 안내·?hb3_reset · 회원 탈퇴
+modules/hb3-my.js              #/my-library 즐겨찾기·책갈피·이어읽기·내 소속/QR 연결
+modules/hb3-library.js         #/lib/<slug> 작은도서관(가상 예시)·공개 원장·관리자 CMS·법적 고지 모달
+config/v3.json                 v3.0 API 베이스(donjul-api.onrender.com/api/haebom/v3) · 도서관 slug · QR SVG 자산
+assets/qr/*.svg                도서관 QR 2종(QR-DG001-LOBBY · QR-DG001-DESK) 가입 링크 SVG
 config/site.json               브랜드 3단 위계 · 언어 · 오프닝(10000ms)
 config/i18n/*.json             10개 언어 번역 팩 (221키 × 10, 동일 키세트 · v2.3 bm.* 11키 포함)
 config/monetization.json       운영·광고·모금함 설정 (외부 광고 0건 · 결제 잠금)

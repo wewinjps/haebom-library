@@ -1,0 +1,34 @@
+{
+  "schema": "haebom-v3/1.0",
+  "version": "3.0",
+  "api_base": "https://donjul-api.onrender.com/api/haebom/v3",
+  "library_slug": "dg-dalbit",
+  "library_id": "LIB-DG-001",
+  "public_base": "https://wewinjps.github.io/haebom-library/",
+  "request_timeout_ms": 25000,
+  "demo_notice_fallback": "[가상 예시 · 실제 제휴 도서관 아님] 이 도서관과 적립금 수치는 시연용 가상 데이터이며, 실제 제휴 도서관·실제 모금·실제 정산 내역이 아닙니다.",
+  "qr_assets": {
+    "QR-DG001-LOBBY": "assets/qr/QR-DG001-LOBBY.svg",
+    "QR-DG001-DESK": "assets/qr/QR-DG001-DESK.svg"
+  },
+  "library_labels": {
+    "notice": "공지",
+    "loan_guide": "대출 안내",
+    "new_arrival": "신간 안내",
+    "paper_book": "종이책 소개",
+    "curator_pick": "사서 추천",
+    "meeting": "독서 모임",
+    "event": "행사 안내"
+  },
+  "ledger_status_labels": {
+    "estimated": "지원 예정액",
+    "allocated": "지원 배정액",
+    "disbursed": "도서 구입 지원 집행"
+  },
+  "ledger_source_labels": {
+    "revenue_share_pool": "수익 환원 공익 적립금",
+    "book_support_grant": "도서지원 배정",
+    "disbursement": "도서 구입 지원 집행"
+  },
+  "_note": "v3.0 Phase 2 프런트엔드 설정 — API 베이스(Phase 1 live) · 가상 예시 도서관 · QR 가입 링크. 금액·원장 문구는 공익 적립금·도서지원 원장·지원 예정액·지원 배정액·도서 구입 지원 집행 용어만 사용한다."
+}
