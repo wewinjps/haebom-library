@@ -679,6 +679,26 @@ def phase_v3_mobile(browser):
     ctx.close()
 
 
+# ══════════════════════════════ C-2. ?hb3_reset=<token> 진입 화면 (이메일 재설정 링크) ══════════════════════════════
+def phase_reset_screen(browser):
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+    page = ctx.new_page()
+    page.goto(BASE + "?v=300&hb3_reset=dummy-token-e2e#/account", wait_until="domcontentloaded")
+    page.wait_for_selector("[data-testid=reset-page]", timeout=25000)
+    h1 = page.inner_text("#view h1")
+    intro_active = page.evaluate("() => window.HaebomIntro && window.HaebomIntro.isActive ? window.HaebomIntro.isActive() : false")
+    page.fill("[data-testid=reset-pw]", "Newpass2027x")
+    page.fill("[data-testid=reset-pw2]", "Newpass2027x")
+    page.click("[data-testid=reset-submit]")
+    page.wait_for_selector("[data-testid=reset-error]", timeout=15000)
+    err = page.inner_text("[data-testid=reset-error]")
+    check("v30_reset_link_token_screen_and_invalid_token_message",
+          h1 == "비밀번호 재설정" and page.locator("[data-testid=reset-form]").count() == 1 and intro_active is False
+          and ("만료" in err or "올바르지 않" in err),
+          {"h1": h1, "err": err[:100], "intro": intro_active})
+    ctx.close()
+
+
 # ══════════════════════════════ D. 저장소 정적 검사 ══════════════════════════════
 def phase_repo():
     pdfs = []
@@ -715,6 +735,7 @@ def main():
         phase_regression_mobile(browser)
         state = phase_v3_desktop(browser)
         phase_v3_mobile(browser)
+        phase_reset_screen(browser)
         browser.close()
     phase_repo()
 
