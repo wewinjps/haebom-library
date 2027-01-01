@@ -163,6 +163,7 @@
   "hero.cta_books": "📚 查看圖書目錄",
   "hero.eyebrow": "PUBLIC DOMAIN · 韓語全譯 {n} 冊 · 有聲書 {na} 部",
   "intro.aria": "圖書館的金色大門開啟",
+  "intro.enter": "立即進入 ›",
   "intro.loading": "正在打開書房之門",
   "intro.skip": "跳過",
   "lang.other_hint": "列表之外的語言可用瀏覽器翻譯（Google 翻譯等）閱讀。本頁的 lang 屬性目前設為 {lang}。",

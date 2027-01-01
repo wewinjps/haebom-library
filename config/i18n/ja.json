@@ -163,6 +163,7 @@
   "hero.cta_books": "📚 書籍一覧を見る",
   "hero.eyebrow": "PUBLIC DOMAIN · 韓国語完訳 {n}冊 · オーディオブック {na}種",
   "intro.aria": "図書館の黄金の扉が開きます",
+  "intro.enter": "今すぐ入場 ›",
   "intro.loading": "書斎の扉を開いています",
   "intro.skip": "スキップ",
   "lang.other_hint": "一覧にない言語はブラウザ翻訳（Google 翻訳など）で読めます。このページの lang 属性は現在 {lang} に設定されています。",

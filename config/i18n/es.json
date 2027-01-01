@@ -163,6 +163,7 @@
   "hero.cta_books": "📚 Ver los libros",
   "hero.eyebrow": "DOMINIO PÚBLICO · {n} CLÁSICOS EN COREANO · {na} AUDIOLIBROS",
   "intro.aria": "Se abren las puertas doradas de la biblioteca",
+  "intro.enter": "Entrar ahora ›",
   "intro.loading": "Abriendo las puertas de la biblioteca",
   "intro.skip": "Saltar",
   "lang.other_hint": "Los idiomas no listados pueden leerse con la traducción del navegador (Google Translate, etc.). El atributo lang de esta página está ahora en {lang}.",

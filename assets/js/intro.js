@@ -1,34 +1,38 @@
 /*!
- * 책을 나누다 — intro.js  (v2.3.2 · 2027-01-01)
+ * 책을 나누다 — intro.js  (v3.0.2 · 2027-01-01)
  * ─────────────────────────────────────────────────────────────
- * 황금빛 도서관 문 오프닝 — 매 접속(최상위 진입/새로고침)마다 항상 10.0초 재생
- *   0.0 ~ 7.0s   닫힌 문 중앙 틈새에서 황금빛이 번지며 양문이 천천히 열림
- *                중앙 버퍼링 바: "서재의 문을 여는 중 · 0% → 100%"
- *                타이틀: 책을 나누다 / 모두의 도서관
- *   7.0 ~ 9.2s   문이 활짝 열리며 화면 전체로 황금빛 광선·금가루가 뿜어져 나오는 클라이맥스
- *   9.2 ~ 10.0s  황금빛이 부드럽게 걷히며 홈페이지 최상단(히어로)으로 전환 · scrollTo(0,0)
+ * 황금빛 도서관 문 오프닝 — 매 접속(최상위 진입/새로고침)마다 항상 3.8초 재생(v3.0.2 빠른 가동)
+ *   0.00 ~ 2.40s  닫힌 문 중앙 틈새에서 황금빛이 번지며 양문이 열림 + 중앙 진행바 0% → 100%
+ *                 "서재의 문을 여는 중 · 0% → 100%" · 타이틀: 책을 나누다 / 모두의 도서관
+ *   2.40 ~ 3.35s  문이 활짝 열리며 화면 전체로 황금빛 광선·금가루가 뿜어져 나오는 클라이맥스
+ *   3.35 ~ 3.80s  황금빛이 부드럽게 걷히며 홈페이지 최상단(히어로)으로 전환 · scrollTo(0,0)
+ *   (위 단계 시각은 DUR 기준 비율 — DUR=3800 이 표준, opts.duration_ms 로 바꿀 수 있다)
  *
  *   HaebomIntro.autoPlay({brand, tagline, duration_ms})  ← 페이지 로드 시 항상 재생(세션 스킵 없음)
  *   HaebomIntro.play(opts)                               ← 다시 보기
- *   HaebomIntro.dismiss()                                ← 즉시 닫기(건너뛰기 ×)
+ *   HaebomIntro.dismiss(immediate)                       ← 즉시 닫기(immediate=true 면 0ms)
  *   HaebomIntro.debug()                                  ← 테스트용 상태
  *   v2.3.1: OS/브라우저의 '애니메이션 줄이기'(prefers-reduced-motion: reduce) 설정과
- *           무관하게 최상위 홈 진입 시 항상 10.0초 황금빛 문 연출을 재생한다(사용자 지시).
+ *           무관하게 최상위 홈 진입 시 항상 황금빛 문 연출을 재생한다(사용자 지시).
  *           우측 × 건너뛰기 · Esc 접근성 수단은 그대로 유지.
  *   v2.3.2: 부트 커튼(#intro-boot-curtain) + html.intro-booting을 인트로 첫 프레임이
  *           그려진 직후 해제해, 첫 페인트부터 0ms까지 딥그린·헤더/푸터 노출이 단 1프레임도 없게 한다.
  *           setTexts(opts)로 늦게 도착한 i18n 브랜드/태그라인을 오프닝 타이틀에 반영한다.
+ *   v3.0.2: 총 길이 10.0초 → 3.8초로 압축(문 열림·진행바 0~2.4s / 황금빛 폭발 2.4~3.35s /
+ *           페이드아웃 3.35~3.8s). 우측 하단 반투명 골드 "바로 입장 ›" 버튼(data-testid="intro-enter")을
+ *           누르거나 Enter/Escape 를 누르면 0ms 즉시 메인(홈)으로 들어간다.
  */
 (function (root) {
   "use strict";
 
-  var DUR = 10000;
+  var DUR = 3800;
   var OPEN_MAX = 84;          // 도어가 열리는 최대 각도(deg)
   var SS_KEY = "hb2.intro.seen";
   var el = null, raf = 0, startTs = 0, active = false, mode = "play";
   var lastOpts = {};
   var dust = null;
-  var T_OPEN = 7000, T_BURST = 7000, T_OUT = 9200, T_END = 10000;
+  // v3.0.2 타임라인(기본 3800ms 기준): 0~2400 문 열림·진행바 / 2400~3350 황금빛 폭발 / 3350~3800 페이드아웃
+  var T_OPEN = 2400, T_BURST = 2400, T_OUT = 3350, T_END = 3800;
 
   function prefersReduced() {
     try { return !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; }
@@ -148,6 +152,9 @@
       '<button type="button" class="intro__skip" data-testid="intro-skip">' +
         '<span class="intro__skip-label"></span><span class="intro__skip-x" aria-hidden="true">✕</span>' +
       '</button>' +
+      '<button type="button" class="intro__enter" data-testid="intro-enter">' +
+        '<span class="intro__enter-label" data-testid="intro-enter-label"></span>' +
+      '</button>' +
       '<div class="intro__progress">' +
         '<div class="intro__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="loading" data-testid="intro-bar">' +
           '<span class="intro__fill"></span>' +
@@ -170,6 +177,7 @@
     if (b) b.textContent = brand;
     if (tg) tg.textContent = tagline;
     var sl = el.querySelector(".intro__skip-label"); if (sl) sl.textContent = T("intro.skip", "건너뛰기");
+    var en = el.querySelector(".intro__enter-label"); if (en) en.textContent = T("intro.enter", "바로 입장 ›");
     var ld = el.querySelector(".intro__loading"); if (ld) ld.textContent = T("intro.loading", "서재의 문을 여는 중");
     el.setAttribute("aria-label", T("intro.aria", "도서관의 황금빛 문이 열립니다"));
   }
@@ -179,9 +187,11 @@
       el = build(opts);
       document.body.appendChild(el);
       el.querySelector(".intro__skip").addEventListener("click", function (e) { e.stopPropagation(); dismiss(); });
+      // v3.0.2 — "바로 입장 ›" : 클릭/터치 즉시 0ms 메인 진입
+      el.querySelector(".intro__enter").addEventListener("click", function (e) { e.stopPropagation(); dismiss(true); });
       el.addEventListener("click", function (e) { if (e.target === el) dismiss(); });
       document.addEventListener("keydown", function (e) {
-        if (active && (e.key === "Escape" || e.key === "Esc")) dismiss();
+        if (active && (e.key === "Escape" || e.key === "Esc" || e.key === "Enter")) { e.preventDefault(); dismiss(true); }
       });
       root.addEventListener("resize", function () {
         if (active && dust) dust.resize();
@@ -216,9 +226,10 @@
     ensure(opts);
     DUR = Math.max(2000, parseInt(opts.duration_ms, 10) || DUR);
     OPEN_MAX = Math.min(88, Math.max(30, parseFloat(opts.door_open_deg) || OPEN_MAX));
-    // 단계 시각(ms) — 10초 표준(DUR=10000) 기준 비율 유지
-    T_OPEN = Math.round(DUR * 0.70); T_BURST = Math.round(DUR * 0.70);
-    T_OUT = Math.round(DUR * 0.92); T_END = DUR;
+    // 단계 시각(ms) — v3.0.2 표준(DUR=3800) 기준 비율 유지
+    //   0~63.16% 문 열림·진행바(2400) · 63.16~88.16% 황금빛 폭발(2400~3350) · 88.16~100% 페이드아웃(3350~3800)
+    T_OPEN = Math.round(DUR * 0.6316); T_BURST = T_OPEN;
+    T_OUT = Math.round(DUR * 0.8816); T_END = DUR;
 
     active = true;
     el.hidden = false;
@@ -235,7 +246,7 @@
     try { el.querySelector(".intro__skip").focus({ preventScroll: true }); } catch (e) {}
 
     // v2.3.1: prefers-reduced-motion: reduce 여도 정지 화면으로 건너뛰지 않고
-    //          항상 10.0초 실제 애니메이션(play)으로 재생한다. (건너뛰기 × · Esc 는 유지)
+    //          항상 실제 애니메이션(play)으로 재생한다. (건너뛰기 × · Esc · 바로 입장 › 는 유지)
     mode = "play";
     startTs = 0; raf = 0;
     try { el.dataset.start = String(performance.now()); el.dataset.end = ""; } catch (e) {}
@@ -248,21 +259,24 @@
   function frame(ts) {
     if (!active || mode !== "play") return;
     // v2.3.1: 실측 시작 시각(data-start)을 같은 rAF 프레임 시각 기준으로 기록해
-    //          data-end - data-start 가 실제 연출 길이(10.0초)와 일치하게 한다.
+    //          data-end - data-start 가 실제 연출 길이(DUR, v3.0.2 기본 3.8초)와 일치하게 한다.
     if (!startTs) { startTs = ts; try { el.dataset.start = String(Math.round(ts * 100) / 100); } catch (e) {} }
     var ms = ts - startTs;
     if (ms < 0) ms = 0;
-    var prog = clamp01(ms / T_OPEN);              // 0..7s 문 열림·버퍼링 0→100%
+    var prog = clamp01(ms / T_OPEN);              // 0..2.4s 문 열림·버퍼링 0→100%
     var P = prog * 100;
-    var open = OPEN_MAX * easeInOutCubic(prog);   // 0..7s 문이 천천히 열림
+    var open = OPEN_MAX * easeInOutCubic(prog);   // 0..2.4s 문이 천천히 열림
     var k = open / OPEN_MAX;
 
-    // 황금빛 클라이맥스(7.0~9.2s) → 부드럽게 걷힘(9.2~10.0s)
-    var burstIn = smooth((ms - T_BURST) / 450);
+    // 황금빛 클라이맥스(2.4~3.35s) → 부드럽게 걷힘(3.35~3.8s)
+    var burstIn = smooth((ms - T_BURST) / Math.max(1, Math.min(450, T_OUT - T_BURST)));
     var burstOut = 1 - smooth((ms - T_OUT) / Math.max(1, (T_END - T_OUT) * 0.78));
     var burst = ms < T_BURST ? 0 : (ms < T_OUT ? burstIn : Math.max(0, burstOut));
     var fade = ms < T_OUT ? 1 : 1 - smooth((ms - T_OUT) / Math.max(1, T_END - T_OUT));
-    var title = smooth((ms - 1700) / 900) * (ms < T_OUT + 200 ? 1 : 1 - smooth((ms - (T_OUT + 200)) / 520));
+    // 타이틀: DUR 의 17%→26% 등장 · 94%→99.2% 퇴장 (10초 표준 1700→2600 · 9400→9920 과 동일 비율)
+    var tIn = DUR * 0.17, tInDur = Math.max(120, DUR * 0.09);
+    var tOut = DUR * 0.94, tOutDur = Math.max(80, DUR * 0.052);
+    var title = smooth((ms - tIn) / tInDur) * (ms < tOut ? 1 : 1 - smooth((ms - tOut) / tOutDur));
     var glow = ms < T_OPEN ? (0.25 + 0.75 * smooth(prog * 1.05)) : (1 + 0.9 * burst);
     var bloom = ms < T_BURST ? smooth(prog * 1.3) * 0.55 : (0.55 + 0.45 * burst);
     var titleScale = 1;
@@ -367,12 +381,13 @@
       k: parseFloat(el.style.getPropertyValue("--k") || "0"),
       fade: parseFloat(el.style.getPropertyValue("--fade") || "1"),
       active: active,
-      duration: DUR
+      duration: DUR,
+      phases: { open: T_OPEN, burst: T_BURST, out: T_OUT, end: T_END }
     };
   }
 
   root.HaebomIntro = {
-    version: "2.3.2",
+    version: "3.0.2",
     DURATION: DUR,
     KEY: SS_KEY,
     autoPlay: autoPlay,

@@ -163,6 +163,7 @@
   "hero.cta_books": "📚 Browse the books",
   "hero.eyebrow": "PUBLIC DOMAIN · {n} KOREAN CLASSICS · {na} AUDIOBOOKS",
   "intro.aria": "The library's golden doors open",
+  "intro.enter": "Enter now ›",
   "intro.loading": "Opening the doors of the library",
   "intro.skip": "Skip",
   "lang.other_hint": "Languages not listed can be read with browser translation (Google Translate, etc.). This page's lang attribute is currently set to {lang}.",

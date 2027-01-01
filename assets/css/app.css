@@ -687,6 +687,25 @@ html.intro-lock, html.intro-lock body { overflow: hidden !important; }
 .intro__skip:hover { background: rgba(214, 184, 126, .26); }
 .intro__skip-x { font-size: 12px; opacity: .85; }
 
+/* v3.0.2 — 오프닝 즉시 입장(0ms): 우측 하단 안전 영역 안의 작고 고급스러운 반투명 골드 버튼 */
+.intro__enter {
+  position: fixed; z-index: 31;
+  right: max(22px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 10px 20px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255, 228, 166, .60);
+  background: linear-gradient(180deg, rgba(255, 226, 158, .22) 0%, rgba(201, 158, 78, .16) 100%);
+  color: #fff4d6; font-family: inherit; font-size: 13.5px; font-weight: 800; letter-spacing: .06em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .92), 0 0 10px rgba(0, 0, 0, .55);
+  box-shadow: 0 2px 16px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 246, 214, .30);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  -webkit-tap-highlight-color: transparent;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.intro__enter:hover { background: linear-gradient(180deg, rgba(255, 232, 168, .34) 0%, rgba(214, 174, 96, .24) 100%); border-color: rgba(255, 238, 194, .92); }
+.intro__enter:active { transform: scale(.97); }
+.intro__enter:focus-visible { outline: 2px solid #ffe6a6; outline-offset: 2px; }
+
 .intro__progress {
   position: fixed; z-index: 30; left: 50%; top: 63%;
   transform: translate(-50%, -50%); width: min(440px, 76vw); text-align: center;
@@ -706,6 +725,7 @@ html.intro-lock, html.intro-lock body { overflow: hidden !important; }
 
 @media (max-width: 640px) {
   .intro__skip { top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); padding: 8px 13px; font-size: 12px; }
+  .intro__enter { right: max(14px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); min-height: 38px; padding: 9px 16px; font-size: 12.5px; }
   .intro__progress { top: 62%; width: 78vw; }
   .intro__meta { font-size: 11.5px; letter-spacing: .06em; }
   .intro__title { top: 45%; }

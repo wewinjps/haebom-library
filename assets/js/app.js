@@ -1,19 +1,24 @@
-/* 책을 나누다 · 모두의 도서관 — app.js (v2.3.2 · 2027-01-01)
+/* 책을 나누다 · 모두의 도서관 — app.js (v3.0.2 · 2027-01-01)
  * 한국어 완역 고전 49권(페이지형 읽기 전용 리더) + 실제 성우 MP3 오디오북 완역해설 7종(140트랙)
  * 해시 라우트: #/ (홈) · #/g/<genre> · #/book/<id>
  * 전역 모듈: HaebomAudio(modules/audiobook-player.js) · HaebomReader(modules/book-reader.js)
  *            HaebomGuard(modules/content-guard.js) · HaebomMonetization · HaebomCommunity
- *            HaebomI18n(10개 언어) · HaebomIntro(황금빛 문 오프닝 10초)
+ *            HaebomI18n(10개 언어) · HaebomIntro(황금빛 문 오프닝 3.8초)
  * v2.3: 리더 책갈피(hb23.bookmarks.v1) — 홈 '🔖 내 책갈피' 바로가기 코너 · 도서 카드 🔖 N 배지
  * v2.3.1: 황금빛 문 오프닝 무조건 기본 재생 — 홈 진입(#/, ?v=…, 빈 hash)이면 OS 모션 설정과 무관하게 항상 1회 재생
  *         (#/book/<id> 직접 진입만 오프닝 없이 리더로 직행 · 내 책갈피 카드 클릭은 HaebomReader.open 직행으로 그대로 유지)
  * v2.3.2: 오프닝을 6건의 fetchJSON(site/i18n/monet/comm/catalog) 대기 없이 DOM 준비 즉시 시작한다.
- *         데이터 로딩·홈 렌더링은 문이 열리는 10초 동안 병렬로 끝나고, i18n 도착 시 타이틀만 갱신.
+ *         데이터 로딩·홈 렌더링은 문이 열리는 오프닝 동안 병렬로 끝나고, i18n 도착 시 타이틀만 갱신.
  *         부트 커튼(#intro-boot-curtain)·html.intro-booting은 intro.js 첫 프레임 후 해제.
+ * v3.0.2: 빠른 가동 — 오프닝 3.8초(10초→3.8초) + 즉시 "바로 입장 ›" · 공유 서버(donjul-api) 사전연결(preconnect)
+ *         + 부팅 직후 논블로킹 워밍 1회 호출(오프닝·렌더링을 절대 기다리게 하지 않음)
  * 브랜드 표기·기본 언어는 config/site.json 한 곳에서 바꾼다.
  */
 (function () {
   "use strict";
+
+  var INTRO_MS = 3800; // v3.0.2 — 황금빛 문 오프닝 3.8초(0~2.4s 문 열림·진행바 / 2.4~3.35s 황금빛 폭발 / 3.35~3.8s 페이드아웃)
+  var API_WARM_URL = "https://donjul-api.onrender.com/api/haebom/v3/health";
 
   var S = {
     site: null, catalog: null, monet: null, comm: null,
@@ -79,16 +84,31 @@
   function bookSub(b) { return isKo() ? b.title_en : b.title; }
   function bookAuthor(b) { return isKo() ? b.author : b.author_en; }
 
+  /** v3.0.2 — 공유 서버 조용한 예열: 논블로킹 1회 호출, 실패해도 절대 기다리거나 막지 않는다 */
+  function warmApi() {
+    if (S.apiWarm) return S.apiWarm;
+    S.apiWarmState = "pending";
+    try {
+      S.apiWarm = fetch(API_WARM_URL, { mode: "cors", cache: "no-store" }).then(function (r) {
+        S.apiWarmState = (r && r.ok) ? "ok" : ("http" + (r ? r.status : 0));
+        return r;
+      }).catch(function () { S.apiWarmState = "error"; });
+    } catch (e) { S.apiWarmState = "error"; }
+    return S.apiWarm;
+  }
+
   // ───────────────────────── boot ─────────────────────────
   function boot() {
+    // v3.0.2 — 오프닝/렌더링과 병렬로 공유 서버를 조용히 예열한다(결과 기다리지 않음).
+    warmApi();
     var savedLang = null;
     try { savedLang = localStorage.getItem(LS_LANG); } catch (e) {}
     // v2.3.2: 오프닝은 site/i18n/monet/comm/catalog 6건의 fetchJSON을 기다리지 않고
-    //         DOM 준비 즉시 시작한다. 데이터 로딩·홈 렌더링은 문 연출 10초 동안 병렬로 끝난다.
+    //         DOM 준비 즉시 시작한다. 데이터 로딩·홈 렌더링은 문 연출 동안 병렬로 끝난다.
     // v3.0: #/account · #/my-library · #/lib/… · ?hb3_reset= 직접 진입도 오프닝 없이 직행한다.
     var directBook = isDirectEntry();
     if (window.HaebomIntro && !directBook) {
-      window.HaebomIntro.autoPlay({ duration_ms: 10000, door_open_deg: 82 });
+      window.HaebomIntro.autoPlay({ duration_ms: INTRO_MS, door_open_deg: 82 });
     }
     fetchJSON("config/site.json").then(function (site) {
       S.site = site;
@@ -149,7 +169,7 @@
     var ic = (S.site && S.site.intro) || {};
     return {
       brand: brandName(), tagline: brandTagline(),
-      duration_ms: ic.duration_ms || 10000,
+      duration_ms: ic.duration_ms || INTRO_MS,
       door_open_deg: ic.door_open_deg || 82
     };
   }
@@ -967,6 +987,7 @@
   // 테스트·디버그용 읽기 전용 훅
   window.__haebom = {
     state: S,
+    warmApi: warmApi,
     selectGenre: selectGenre,
     route: route,
     filteredBooks: filteredBooks,
