@@ -1,9 +1,10 @@
-/* 책을 나누다 · 모두의 도서관 — app.js (v2.2 · 2027-01-01)
+/* 책을 나누다 · 모두의 도서관 — app.js (v2.3 · 2027-01-01)
  * 한국어 완역 고전 49권(페이지형 읽기 전용 리더) + 실제 성우 MP3 오디오북 완역해설 7종(140트랙)
  * 해시 라우트: #/ (홈) · #/g/<genre> · #/book/<id>
  * 전역 모듈: HaebomAudio(modules/audiobook-player.js) · HaebomReader(modules/book-reader.js)
  *            HaebomGuard(modules/content-guard.js) · HaebomMonetization · HaebomCommunity
  *            HaebomI18n(10개 언어) · HaebomIntro(황금빛 문 오프닝 10초)
+ * v2.3: 리더 책갈피(hb23.bookmarks.v1) — 홈 '🔖 내 책갈피' 바로가기 코너 · 도서 카드 🔖 N 배지
  * 브랜드 표기·기본 언어는 config/site.json 한 곳에서 바꾼다.
  */
 (function () {
@@ -19,6 +20,7 @@
   var VIEW = document.getElementById("view");
   var LS_LANG = "hb2.lang";
   var I18n = window.HaebomI18n;
+  var bmCountsCache = null;
 
   // ───────────────────────── helpers ─────────────────────────
   function esc(s) {
@@ -87,6 +89,7 @@
         updateMeta();
         window.addEventListener("hashchange", route);
         window.addEventListener("popstate", route);
+        bindBookmarkHomeActions();
         route();
         HaebomCommunity.detect().then(footerStatus);
         if (window.HaebomIntro) window.HaebomIntro.autoPlay(introOpts());
@@ -233,6 +236,126 @@
     if (bar && bar.scrollIntoView) { try { bar.scrollIntoView({ block: "nearest" }); } catch (e) {} }
   }
 
+  // ───────────────────────── v2.3 책갈피 (홈 바로가기 코너 · 카드 배지) ─────────────────────────
+  function bmApi() { return (window.HaebomReader && window.HaebomReader.bookmark) || null; }
+  function bookmarksFor(bookId) {
+    var api = bmApi();
+    if (!api) return [];
+    try { return api.list(bookId) || []; } catch (e) { return []; }
+  }
+  function allBookmarks() {
+    var api = bmApi();
+    if (!api) return [];
+    try { return api.list() || []; } catch (e) { return []; }
+  }
+  function bmCounts() {
+    if (!bmCountsCache) {
+      bmCountsCache = {};
+      var all = allBookmarks();
+      for (var i = 0; i < all.length; i++) bmCountsCache[all[i].bookId] = (bmCountsCache[all[i].bookId] || 0) + 1;
+    }
+    return bmCountsCache;
+  }
+  function findBookmark(bookId, ts, pageIndex) {
+    var arr = bookmarksFor(bookId);
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i].ts === ts && arr[i].pageIndex === pageIndex) return arr[i];
+    }
+    return null;
+  }
+  function bookmarksCornerHtml() {
+    var all = allBookmarks().filter(function (bm) { return !!S.byId[bm.bookId]; });
+    if (!all.length) return "";
+    var head = t("bm.home_title", null, "🔖 내 책갈피 — 보던 페이지 바로 열기");
+    var html = '<section class="bm-home wrap" id="hb-bm-home" data-testid="home-bookmarks" aria-label="' + esc(head) + '">' +
+      '<div class="bm-home__head"><h2>' + esc(head) + '</h2></div>' +
+      '<div class="bm-home__row" data-testid="home-bm-row">';
+    for (var i = 0; i < all.length; i++) {
+      var bm = all[i];
+      var b = S.byId[bm.bookId];
+      var wt = bookTitle(b);
+      var pi = bm.pageIndex | 0;
+      var pageTxt = t("bm.page", { n: pi + 1 }, "{n}쪽");
+      var meta = bm.chapter
+        ? '<span class="bm-card__chap">' + esc(bm.chapter) + '</span><span class="bm-card__pg"> · ' + esc(pageTxt) + '</span>'
+        : '<span class="bm-card__pg">' + esc(pageTxt) + '</span>';
+      var aria = t("bm.open_aria", { title: wt, page: pi + 1 }, wt + " " + pageTxt + " 책갈피로 바로 열기");
+      var attrs = ' data-home-bm-book="' + esc(b.id) + '" data-bm-ts="' + esc(String(bm.ts)) + '" data-bm-pi="' + pi + '"';
+      html += '<article class="bm-card" data-testid="home-bm-card" data-book-id="' + esc(b.id) + '">' +
+        '<button type="button" class="bm-card__open" data-home-bm-open' + attrs + ' data-testid="home-bm-open" aria-label="' + esc(aria) + '">' +
+          '<img class="bm-card__cover" src="' + esc(b.cover) + '" alt="" loading="lazy">' +
+          '<span class="bm-card__txt">' +
+            '<span class="bm-card__title">' + esc(wt) + '</span>' +
+            '<span class="bm-card__meta">🔖 ' + meta + '</span>' +
+            '<span class="bm-card__snip">' + esc(bm.snippet || "") + '</span>' +
+          '</span>' +
+        '</button>' +
+        '<button type="button" class="bm-card__x" data-home-bm-del' + attrs + ' data-testid="home-bm-del" aria-label="' + esc(t("bm.delete", null, "책갈피 빼기")) + '" title="' + esc(t("bm.delete", null, "책갈피 빼기")) + '">✕</button>' +
+      '</article>';
+    }
+    html += '</div></section>';
+    return html;
+  }
+  function bindBookmarkHomeActions() {
+    VIEW.addEventListener("click", function (e) {
+      var tgt = e.target;
+      var openBtn = (tgt && tgt.closest) ? tgt.closest("[data-home-bm-open]") : null;
+      if (openBtn) {
+        e.preventDefault();
+        var id = openBtn.getAttribute("data-home-bm-book");
+        var ts = parseInt(openBtn.getAttribute("data-bm-ts"), 10) || 0;
+        var pi = parseInt(openBtn.getAttribute("data-bm-pi"), 10) || 0;
+        var bm = findBookmark(id, ts, pi);
+        var b = S.byId[id];
+        if (bm && window.HaebomReader) window.HaebomReader.open(id, { title: b ? bookTitle(b) : "", bookmark: bm });
+        return;
+      }
+      var delBtn = (tgt && tgt.closest) ? tgt.closest("[data-home-bm-del]") : null;
+      if (delBtn) {
+        e.preventDefault(); e.stopPropagation();
+        var did = delBtn.getAttribute("data-home-bm-book");
+        var dts = parseInt(delBtn.getAttribute("data-bm-ts"), 10) || 0;
+        var dpi = parseInt(delBtn.getAttribute("data-bm-pi"), 10) || 0;
+        var dbm = findBookmark(did, dts, dpi);
+        if (dbm && bmApi()) {
+          bmApi().remove(did, dbm);
+          if (window.HaebomGuard && window.HaebomGuard.toast) window.HaebomGuard.toast(t("bm.remove_toast", null, "책갈피를 뺐어요."));
+        }
+      }
+    });
+    document.addEventListener("hb-bookmarks-changed", function () {
+      bmCountsCache = null;
+      refreshHomeBookmarkUI();
+    });
+  }
+  function refreshHomeBookmarkUI() {
+    if (!S.catalog) return;
+    var old = document.getElementById("hb-bm-home");
+    var html = bookmarksCornerHtml();
+    if (old) {
+      if (html) old.outerHTML = html;
+      else if (old.parentNode) old.parentNode.removeChild(old);
+    } else if (html) {
+      var hero = document.querySelector("[data-testid=hero]");
+      if (hero) hero.insertAdjacentHTML("afterend", html);
+    }
+    var counts = bmCounts();
+    $all("#grid .card[data-id]").forEach(function (card) {
+      var id = card.getAttribute("data-id");
+      var n = counts[id] || 0;
+      var flag = card.querySelector(".card__bm-flag");
+      if (n > 0) {
+        if (flag) flag.textContent = "🔖 " + n;
+        else {
+          var cover = card.querySelector(".card__cover");
+          if (cover) cover.insertAdjacentHTML("beforeend", '<span class="card__bm-flag" data-testid="card-bm-flag">🔖 ' + n + '</span>');
+        }
+      } else if (flag && flag.parentNode) {
+        flag.parentNode.removeChild(flag);
+      }
+    });
+  }
+
   // ───────────────────────── home ─────────────────────────
   function filteredBooks() {
     var list = S.catalog.books;
@@ -331,11 +454,13 @@
 
   function cardHtml(b) {
     var wt = bookTitle(b), ws = bookSub(b);
+    var bmn = bmCounts()[b.id] || 0;
     return '<article class="card" data-id="' + esc(b.id) + '" data-genre="' + esc(b.genre) + '" data-type="' + esc(b.type) + '">' +
       '<a class="card__cover" href="#/book/' + esc(b.id) + '" aria-label="' + esc(t("card.read_aria", { title: wt }, wt + " 보기")) + '">' +
         '<img src="' + esc(b.cover) + '" alt="' + esc(t("card.cover_alt", { title: wt }, wt + " 표지")) + '" loading="lazy">' +
         '<span class="card__badge">' + esc(genreLabel(b.genre)) + '</span>' +
         (b.audio ? '<span class="card__audio-flag" data-testid="card-audio-flag">🎧 ' + esc(t("audio.badge", null, "오디오북")) + '</span>' : '') +
+        (bmn > 0 ? '<span class="card__bm-flag" data-testid="card-bm-flag">🔖 ' + bmn + '</span>' : '') +
       '</a>' +
       '<div class="card__body">' +
         '<h3 class="card__title"><a href="#/book/' + esc(b.id) + '">' + esc(wt) + '</a></h3>' +
@@ -409,10 +534,11 @@
 
   function renderHome() {
     S.currentBook = null;
+    bmCountsCache = null;
     ttsStop(true);
     updateMeta();
     var books = filteredBooks();
-    VIEW.innerHTML = heroHtml() + audioStripHtml() + genresHtml() + toolbarHtml(books.length) +
+    VIEW.innerHTML = heroHtml() + bookmarksCornerHtml() + audioStripHtml() + genresHtml() + toolbarHtml(books.length) +
       '<section class="grid wrap" id="grid" aria-label="' + esc(t("card.list_aria", null, "도서 목록")) + '"></section>' +
       '<div id="fundbox-mount" class="wrap"></div>' + aboutHtml();
 

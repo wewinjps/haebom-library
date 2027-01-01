@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 책을 나누다 · 모두의 도서관 v2.2 — GitHub Pages 배포 스크립트
+# 책을 나누다 · 모두의 도서관 v2.3 — GitHub Pages 배포 스크립트
 #   저장소: wewinjps/haebom-library  ·  Pages: main 브랜치 루트(/) · https://wewinjps.github.io/haebom-library/
 #
 # 준비: gh 가 wewinjps 로그인되어 있어야 한다 (gh auth status).
@@ -7,7 +7,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REPO="wewinjps/haebom-library"
-MSG="${1:-책을 나누다 v2.2 — 매 접속 10초 황금빛 문 오프닝, 페이지형 읽기 전용 리더, 듣기 전용, OG 새 배너, 웹 보호, 공개 PDF 0건}"
+MSG="${1:-책을 나누다 v2.3 — 책갈피 기능 추가(리더 🔖 저장·해제, 목차|책갈피(N) 탭 시트, 홈 내 책갈피 코너·카드 배지, 10개국어 i18n) · v2.2 기능 100% 유지}"
 
 cd "$ROOT"
 

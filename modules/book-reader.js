@@ -1,5 +1,5 @@
 /*!
- * 책을 나누다 — book-reader.js  (v2.2 · 2027-01-01)
+ * 책을 나누다 — book-reader.js  (v2.3 · 2027-01-01)
  * ─────────────────────────────────────────────────────────────
  * 화면 가득 1장씩 넘기는 읽기 전용 e-book 리더
  *   · data/reader-ko/<id>.json (한국어 본문 텍스트) 로드
@@ -7,21 +7,25 @@
  *   · 좌/우 탭 · 이전/다음 버튼 · 터치 스와이프 · 키보드 ←/→ · 하단 슬라이더(1 / N쪽)
  *   · 글자 크기 A-/A+ (16~26px) · 테마(따뜻한 종이/다크/화이트) · 목차 시트
  *   · localStorage 이어읽기 · 현재 장 TTS 낭독 · 대각선 워터마크 · 포커스 이탈 가림막
+ *   · v2.3 책갈피: 상단 🔖 1탭 저장/해제 · 목차|책갈피 (N) 탭 시트 · localStorage hb23.bookmarks.v1
  *
- *   HaebomReader.open(bookId, { title, tts, page })
+ *   HaebomReader.open(bookId, { title, tts, page, bookmark })
  *   HaebomReader.close() · .next() · .prev() · .go(page) · .debug()
+ *   HaebomReader.bookmark.list(bookId?) · .count(bookId) · .remove(bookId, bm) · .toggle() · .resolvePage(bm)
  */
 (function (root) {
   "use strict";
 
   var LS_PREF = "hb22.reader.prefs";
   var LS_POS = "hb22.reader.pos.";
+  var LS_BM = "hb23.bookmarks.v1";
   var el = null, flow = null, clip = null, stage = null, vp = null;
   var blockEls = [];
   var cur = {
     open: false, id: null, title: "", data: null,
     page: 0, pages: 1, pageW: 0, pageH: 0, gap: 0,
-    fontSize: 19, theme: "paper", ttsOn: false, ttsChunks: [], ttsIdx: 0, ttsTries: 0, loadSeq: 0
+    fontSize: 19, theme: "paper", ttsOn: false, ttsChunks: [], ttsIdx: 0, ttsTries: 0, loadSeq: 0,
+    bm: null, sheetTab: "toc"
   };
 
   function t(key, vars, fallback) {
@@ -57,6 +61,257 @@
     try { var o = JSON.parse(localStorage.getItem(LS_POS + id) || "null"); return o && typeof o.p === "number" ? o.p : 0; } catch (e) { return 0; }
   }
 
+  // ───────────────────────── v2.3 책갈피 저장소 (hb23.bookmarks.v1) ─────────────────────────
+  //  { v: 1, items: { <bookId>: [ { bookId, pageIndex, paraIndex, snippet(≤40자), chapter, ts } ] } }
+  //  · pageIndex = 저장 시 표시 쪽(0-기반) · paraIndex = 그 쪽에서 시작하는 첫 문단(blocks 인덱스)
+  //  · snippet = 그 문단 첫 줄 앞 40자 · chapter = 그 문단이 속한 장 제목 · ts = 저장 시각(ms)
+  function bmNorm(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
+  function bmRead() {
+    try {
+      var o = JSON.parse(localStorage.getItem(LS_BM) || "null");
+      if (!o || typeof o !== "object") return {};
+      var items = (o.items && typeof o.items === "object") ? o.items : {};
+      var out = {};
+      Object.keys(items).forEach(function (id) {
+        var arr = items[id];
+        if (!Array.isArray(arr)) return;
+        var clean = [];
+        for (var i = 0; i < arr.length; i++) {
+          var b = arr[i];
+          if (!b || typeof b !== "object") continue;
+          var pi = b.pageIndex | 0; if (pi < 0) pi = 0;
+          clean.push({
+            bookId: id,
+            pageIndex: pi,
+            paraIndex: (typeof b.paraIndex === "number" && b.paraIndex >= 0) ? (b.paraIndex | 0) : -1,
+            snippet: bmNorm(b.snippet).slice(0, 40),
+            chapter: bmNorm(b.chapter).slice(0, 80),
+            ts: +b.ts || 0
+          });
+        }
+        if (clean.length) out[id] = clean;
+      });
+      return out;
+    } catch (e) { return {}; }
+  }
+  function bmWrite(items) {
+    try { localStorage.setItem(LS_BM, JSON.stringify({ v: 1, items: items })); } catch (e) {}
+    try { document.dispatchEvent(new CustomEvent("hb-bookmarks-changed")); } catch (e) {}
+  }
+  function bmList(bookId) {
+    var items = bmRead();
+    if (bookId) {
+      var arr = (items[bookId] || []).slice();
+      arr.sort(function (a, b) { return (a.paraIndex - b.paraIndex) || (a.pageIndex - b.pageIndex) || (a.ts - b.ts); });
+      return arr;
+    }
+    var all = [];
+    Object.keys(items).forEach(function (id) { for (var i = 0; i < items[id].length; i++) all.push(items[id][i]); });
+    all.sort(function (a, b) { return (b.ts - a.ts); });
+    return all;
+  }
+  function bmCount(bookId) {
+    if (bookId) return bmList(bookId).length;
+    return bmList().length;
+  }
+  function bmRemove(bookId, entry) {
+    var items = bmRead();
+    var arr = items[bookId] || [];
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var b = arr[i];
+      if (entry && b.ts === entry.ts && b.pageIndex === entry.pageIndex && b.paraIndex === entry.paraIndex) continue;
+      out.push(b);
+    }
+    if (out.length) items[bookId] = out; else delete items[bookId];
+    bmWrite(items);
+    return bmCount(bookId);
+  }
+
+  // 저장 시 위치 앵커: 현재 쪽에서 "시작하는" 첫 문단 + 첫 줄 스니펫(40자) + 장 제목
+  function bmChapterFor(bi) {
+    var toc = (cur.data && cur.data.toc) || [];
+    var found = "";
+    for (var i = 0; i < toc.length; i++) {
+      if (typeof toc[i].i === "number" && toc[i].i <= bi && toc[i].t) found = toc[i].t;
+    }
+    if (!found) found = cur.title || "";
+    return bmNorm(found).slice(0, 80);
+  }
+  function bmAnchorAt(p) {
+    if (!cur.data || !blockEls.length || cur.pages < 1) return null;
+    var fr = flow.getBoundingClientRect();
+    if (!fr.width || !cur.pageW) return null;
+    var step = cur.pageW + cur.gap;
+    var firstHit = -1, firstStart = -1;
+    for (var i = 0; i < blockEls.length; i++) {
+      var n = blockEls[i];
+      var rects = n.getClientRects ? n.getClientRects() : null;
+      if (!rects || !rects.length) continue;
+      var hit = false;
+      for (var r = 0; r < rects.length; r++) {
+        var rr = rects[r];
+        if (rr.width <= 0 && rr.height <= 0) continue;
+        var c0 = Math.floor((rr.left - fr.left + 1) / step);
+        var c1 = Math.floor((rr.right - fr.left - 1) / step);
+        if (p >= c0 && p <= c1) { hit = true; break; }
+      }
+      if (!hit) continue;
+      if (firstHit < 0) firstHit = i;
+      var startCol = Math.floor((rects[0].left - fr.left + 1) / step);
+      if (startCol === p) { firstStart = i; break; }
+    }
+    var bi = firstStart >= 0 ? firstStart : firstHit;
+    if (bi < 0) return null;
+    var text = bmNorm(blockEls[bi].textContent);
+    return { pageIndex: p, paraIndex: bi, snippet: text.slice(0, 40), chapter: bmChapterFor(bi) };
+  }
+  // 위치 복원: paraIndex(문단) 우선 → 스니펫 앞부분 검색 → pageIndex 폴백
+  function bmBlockFor(bm) {
+    if (!bm) return -1;
+    var snip = bmNorm(bm.snippet);
+    if (snip.length > 24) snip = snip.slice(0, 24);
+    var pi = bm.paraIndex;
+    if (typeof pi === "number" && pi >= 0 && blockEls[pi]) {
+      if (!snip || bmNorm(blockEls[pi].textContent).indexOf(snip) === 0) return pi;
+    }
+    if (snip) {
+      for (var i = 0; i < blockEls.length; i++) {
+        if (bmNorm(blockEls[i].textContent).indexOf(snip) === 0) return i;
+      }
+      for (var j = 0; j < blockEls.length; j++) {
+        if (bmNorm(blockEls[j].textContent).indexOf(snip) >= 0) return j;
+      }
+    }
+    if (typeof pi === "number" && pi >= 0 && blockEls[pi]) return pi;
+    return -1;
+  }
+  function bmResolvePage(bm) {
+    if (!bm || !cur.pages) return 0;
+    var bi = bmBlockFor(bm);
+    if (bi >= 0) return pageOfBlock(bi);
+    var p = bm.pageIndex | 0;
+    return Math.max(0, Math.min(cur.pages - 1, p));
+  }
+  function bmPageBookmark(p) {
+    if (!cur.open || !cur.data || !cur.id) return null;
+    var arr = bmList(cur.id);
+    for (var i = 0; i < arr.length; i++) {
+      if (bmResolvePage(arr[i]) === p) return arr[i];
+    }
+    return null;
+  }
+  function bmToast(text) {
+    if (root.HaebomGuard && root.HaebomGuard.toast) root.HaebomGuard.toast(text);
+  }
+  function updateBookmarkBtn() {
+    var b = el && el.querySelector("[data-testid=reader-bookmark]");
+    if (!b) return;
+    var on = !!bmPageBookmark(cur.page);
+    b.classList.toggle("is-on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    var ttl = on ? t("bm.saved", null, "책갈피됨") : t("bm.toggle", null, "책갈피");
+    b.setAttribute("title", ttl);
+    b.setAttribute("aria-label", ttl);
+  }
+  function updateBookmarkCount() {
+    var tb = el && el.querySelector("[data-testid=reader-tab-bm]");
+    if (!tb) return;
+    var n = cur.id ? bmList(cur.id).length : 0;
+    tb.textContent = t("bm.tab", { n: n }, "책갈피 ({n})");
+  }
+  function buildBookmarkList() {
+    var list = el && el.querySelector("[data-testid=reader-bm-list]");
+    if (!list) return;
+    var arr = cur.id ? bmList(cur.id) : [];
+    if (!arr.length) {
+      list.innerHTML = '<p class="reader__bm-empty" data-testid="reader-bm-empty">' + esc(t("bm.empty", null, "상단 🔖 버튼을 눌러 보던 페이지를 표시해 두세요.")) + '</p>';
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < arr.length; i++) {
+      var bm = arr[i];
+      var rp = cur.data ? bmResolvePage(bm) : bm.pageIndex;
+      var ch = bm.chapter || t("bm.fallback_chapter", null, "책갈피");
+      html += '<div class="reader__bm-item" data-testid="reader-bm-item" data-bm-i="' + i + '">' +
+        '<button type="button" class="reader__bm-main" data-testid="reader-bm-open" data-bm-i="' + i + '">' +
+          '<span class="reader__bm-meta"><span class="reader__bm-chapter">' + esc(ch) + '</span><span class="reader__bm-dot">·</span><span class="reader__bm-page">' + esc(t("bm.page", { n: rp + 1 }, "{n}쪽")) + '</span></span>' +
+          '<span class="reader__bm-snip">' + esc(bm.snippet || "") + '</span>' +
+        '</button>' +
+        '<button type="button" class="reader__bm-x" data-testid="reader-bm-del" data-bm-i="' + i + '" aria-label="' + esc(t("bm.delete", null, "책갈피 빼기")) + '" title="' + esc(t("bm.delete", null, "책갈피 빼기")) + '">✕</button>' +
+      '</div>';
+    }
+    list.innerHTML = html;
+    var snapshot = arr;
+    Array.prototype.forEach.call(list.querySelectorAll(".reader__bm-main"), function (btn) {
+      btn.addEventListener("click", function () {
+        var i = parseInt(btn.getAttribute("data-bm-i"), 10) || 0;
+        var bm = snapshot[i];
+        if (!bm) return;
+        toggleToc(false);
+        jumpToBookmark(bm);
+      });
+    });
+    Array.prototype.forEach.call(list.querySelectorAll(".reader__bm-x"), function (btn) {
+      btn.addEventListener("click", function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var i = parseInt(btn.getAttribute("data-bm-i"), 10) || 0;
+        var bm = snapshot[i];
+        if (!bm) return;
+        bmRemove(cur.id, bm);
+        bmToast(t("bm.remove_toast", null, "책갈피를 뺐어요."));
+        refreshBookmarkUI();
+      });
+    });
+  }
+  function jumpToBookmark(bm) {
+    if (!cur.open || !cur.data || !bm) return;
+    applyPage(bmResolvePage(bm), false);
+  }
+  function toggleBookmark() {
+    if (!cur.open || !cur.data || !cur.id) return;
+    var p = cur.page;
+    var existing = bmPageBookmark(p);
+    var items = bmRead();
+    if (existing) {
+      var arr = items[cur.id] || [];
+      var out = [];
+      for (var i = 0; i < arr.length; i++) { if (bmResolvePage(arr[i]) !== p) out.push(arr[i]); }
+      if (out.length) items[cur.id] = out; else delete items[cur.id];
+      bmWrite(items);
+      bmToast(t("bm.remove_toast", null, "책갈피를 뺐어요."));
+    } else {
+      var a = bmAnchorAt(p);
+      if (!a) return;
+      var entry = { bookId: cur.id, pageIndex: a.pageIndex, paraIndex: a.paraIndex, snippet: a.snippet, chapter: a.chapter, ts: Date.now() };
+      var list = items[cur.id] || [];
+      list.push(entry);
+      items[cur.id] = list;
+      bmWrite(items);
+      bmToast(t("bm.add_toast", { page: p + 1 }, "{page}쪽에 책갈피를 꽂았어요."));
+    }
+    refreshBookmarkUI();
+  }
+  function refreshBookmarkUI() {
+    if (!el) return;
+    updateBookmarkBtn();
+    updateBookmarkCount();
+    buildBookmarkList();
+  }
+  function setSheetTab(tab) {
+    if (!el) return;
+    cur.sheetTab = tab === "bm" ? "bm" : "toc";
+    var tb = el.querySelector("[data-testid=reader-tab-toc]");
+    var bb = el.querySelector("[data-testid=reader-tab-bm]");
+    var tl = el.querySelector("[data-testid=reader-toc-list]");
+    var bl = el.querySelector("[data-testid=reader-bm-list]");
+    if (tb) { tb.classList.toggle("is-active", cur.sheetTab === "toc"); tb.setAttribute("aria-selected", cur.sheetTab === "toc" ? "true" : "false"); }
+    if (bb) { bb.classList.toggle("is-active", cur.sheetTab === "bm"); bb.setAttribute("aria-selected", cur.sheetTab === "bm" ? "true" : "false"); }
+    if (tl) tl.hidden = cur.sheetTab !== "toc";
+    if (bl) bl.hidden = cur.sheetTab !== "bm";
+    if (cur.sheetTab === "bm") buildBookmarkList();
+  }
+
   // ───────────────────────── DOM ─────────────────────────
   function build() {
     var wrap = document.createElement("section");
@@ -72,6 +327,7 @@
         '<button type="button" class="reader__btn reader__close" data-testid="reader-close" aria-label="' + esc(t("reader.close", null, "닫기")) + '">← <span>' + esc(t("reader.close", null, "닫기")) + '</span></button>' +
         '<div class="reader__title" data-testid="reader-title"></div>' +
         '<div class="reader__tools">' +
+          '<button type="button" class="reader__btn reader__btn--bm" data-testid="reader-bookmark" aria-pressed="false" aria-label="' + esc(t("bm.toggle", null, "책갈피")) + '" title="' + esc(t("bm.toggle", null, "책갈피")) + '">🔖</button>' +
           '<button type="button" class="reader__btn" data-testid="reader-font-down" aria-label="' + esc(t("reader.font_down", null, "글자 작게")) + '" title="' + esc(t("reader.font_down", null, "글자 작게")) + '">A-</button>' +
           '<button type="button" class="reader__btn" data-testid="reader-font-up" aria-label="' + esc(t("reader.font_up", null, "글자 크게")) + '" title="' + esc(t("reader.font_up", null, "글자 크게")) + '">A+</button>' +
           '<button type="button" class="reader__btn reader__btn--theme" data-testid="reader-theme" aria-label="' + esc(t("reader.theme", null, "테마 전환")) + '" title="' + esc(t("reader.theme", null, "테마 전환")) + '">◐</button>' +
@@ -97,9 +353,14 @@
       '<div class="reader__toc" data-testid="reader-toc-sheet">' +
         '<div class="reader__toc-bg"></div>' +
         '<aside class="reader__toc-panel" role="dialog" aria-label="' + esc(t("reader.toc", null, "목차")) + '">' +
-          '<div class="reader__toc-head"><h2>' + esc(t("reader.toc", null, "목차")) + '</h2>' +
+          '<div class="reader__toc-head">' +
+            '<div class="reader__tabs" role="tablist">' +
+              '<button type="button" class="reader__tab is-active" role="tab" aria-selected="true" data-testid="reader-tab-toc">' + esc(t("reader.toc", null, "목차")) + '</button>' +
+              '<button type="button" class="reader__tab" role="tab" aria-selected="false" data-testid="reader-tab-bm">' + esc(t("bm.tab", { n: 0 }, "책갈피 ({n})")) + '</button>' +
+            '</div>' +
             '<button type="button" class="reader__btn reader__toc-close" data-testid="reader-toc-close">✕</button></div>' +
           '<div class="reader__toc-list" data-testid="reader-toc-list"></div>' +
+          '<div class="reader__bm-list" data-testid="reader-bm-list" hidden></div>' +
         '</aside>' +
       '</div>' +
       '<div class="reader__loading" data-testid="reader-loading">' + esc(t("reader.loading", null, "본문을 불러오는 중…")) + '</div>' +
@@ -120,6 +381,9 @@
     wrap.querySelector("[data-testid=reader-theme]").addEventListener("click", cycleTheme);
     wrap.querySelector("[data-testid=reader-toc]").addEventListener("click", function () { toggleToc(true); });
     wrap.querySelector("[data-testid=reader-toc-close]").addEventListener("click", function () { toggleToc(false); });
+    wrap.querySelector("[data-testid=reader-bookmark]").addEventListener("click", function (e) { e.preventDefault(); toggleBookmark(); });
+    wrap.querySelector("[data-testid=reader-tab-toc]").addEventListener("click", function () { setSheetTab("toc"); });
+    wrap.querySelector("[data-testid=reader-tab-bm]").addEventListener("click", function () { setSheetTab("bm"); });
     wrap.querySelector(".reader__toc-bg").addEventListener("click", function () { toggleToc(false); });
     wrap.querySelector("[data-testid=reader-tts]").addEventListener("click", function () { if (cur.ttsOn) stopTts(); else startTts(); });
     wrap.querySelector("[data-testid=reader-slider]").addEventListener("input", function (e) { go(parseInt(e.target.value, 10) || 0); });
@@ -251,6 +515,7 @@
     if (sl) { sl.max = String(Math.max(0, cur.pages - 1)); sl.value = String(p); }
     var pv = el.querySelector("[data-testid=reader-prev]"); if (pv) pv.disabled = p <= 0;
     var nx = el.querySelector("[data-testid=reader-next]"); if (nx) nx.disabled = p >= cur.pages - 1;
+    updateBookmarkBtn();
     if (!skipSave) { savePos(); if (cur.ttsOn) stopTts(); }
   }
 
@@ -275,24 +540,30 @@
   // ───────────────────────── 목차 ─────────────────────────
   function buildToc() {
     var list = el.querySelector("[data-testid=reader-toc-list]");
-    if (!list) return;
-    var toc = (cur.data && cur.data.toc) || [];
-    if (!toc.length) { list.innerHTML = '<p class="reader__toc-empty">' + esc(t("reader.toc_empty", null, "목차 정보가 없습니다.")) + '</p>'; return; }
-    var html = "";
-    for (var i = 0; i < toc.length; i++) {
-      var title = toc[i].t || "";
-      var sub = title.length > 60 ? " is-sub" : "";
-      html += '<button type="button" class="reader__toc-item' + sub + '" data-toc-bi="' + toc[i].i + '">' + esc(title) + '</button>';
+    if (list) {
+      var toc = (cur.data && cur.data.toc) || [];
+      if (!toc.length) {
+        list.innerHTML = '<p class="reader__toc-empty">' + esc(t("reader.toc_empty", null, "목차 정보가 없습니다.")) + '</p>';
+      } else {
+        var html = "";
+        for (var i = 0; i < toc.length; i++) {
+          var title = toc[i].t || "";
+          var sub = title.length > 60 ? " is-sub" : "";
+          html += '<button type="button" class="reader__toc-item' + sub + '" data-toc-bi="' + toc[i].i + '">' + esc(title) + '</button>';
+        }
+        list.innerHTML = html;
+        var btns = list.querySelectorAll("[data-toc-bi]");
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].addEventListener("click", function () {
+            var bi = parseInt(this.getAttribute("data-toc-bi"), 10) || 0;
+            toggleToc(false);
+            go(pageOfBlock(bi));
+          });
+        }
+      }
     }
-    list.innerHTML = html;
-    var btns = list.querySelectorAll("[data-toc-bi]");
-    for (var j = 0; j < btns.length; j++) {
-      btns[j].addEventListener("click", function () {
-        var bi = parseInt(this.getAttribute("data-toc-bi"), 10) || 0;
-        toggleToc(false);
-        go(pageOfBlock(bi));
-      });
-    }
+    updateBookmarkCount();
+    buildBookmarkList();
   }
   function pageOfBlock(bi) {
     var node = flow.querySelector('[data-bi="' + bi + '"]');
@@ -306,7 +577,7 @@
     var toc = el.querySelector(".reader__toc");
     if (!toc) return;
     toc.classList.toggle("is-open", !!on);
-    if (on) { stopTts(); }
+    if (on) { stopTts(); setSheetTab("toc"); }
   }
 
   // ───────────────────────── TTS (현재 장 낭독) ─────────────────────────
@@ -388,6 +659,7 @@
     cur.id = id;
     cur.title = opts.title || "";
     cur.data = null;
+    cur.bm = opts.bookmark || null;
     cur.page = (typeof opts.page === "number") ? opts.page : loadPos(id);
     cur.ttsOn = false; cur.ttsChunks = []; cur.ttsIdx = 0;
     cur.loadSeq += 1;
@@ -401,6 +673,7 @@
     var errEl = el.querySelector("[data-testid=reader-error]");
     loading.hidden = false; errEl.hidden = true;
     el.querySelector(".reader__toc").classList.remove("is-open");
+    setSheetTab("toc");
     el.classList.add("is-open");
     el.classList.remove("is-veiled");
     el.setAttribute("aria-hidden", "false");
@@ -408,6 +681,7 @@
     document.documentElement.classList.add("reader-lock");
     cur.open = true;
     updateTtsBtn();
+    updateBookmarkBtn();
 
     fetch("data/reader-ko/" + encodeURIComponent(id) + ".json", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
@@ -417,6 +691,11 @@
         renderBlocks(data);
         loading.hidden = true;
         layout(false);
+        if (cur.bm) {
+          applyPage(bmResolvePage(cur.bm), false);
+          cur.bm = null;
+        }
+        updateBookmarkBtn();
         if (opts.tts) setTimeout(function () { if (cur.open && seq === cur.loadSeq) startTts(); }, 260);
       })
       .catch(function (err) {
@@ -432,6 +711,7 @@
     if (!cur.open) return;
     stopTts();
     cur.open = false;
+    cur.bm = null;
     cur.loadSeq += 1;
     if (el) {
       el.classList.remove("is-open");
@@ -444,11 +724,14 @@
   function isOpen() { return cur.open; }
 
   function debug() {
+    var bmOn = false, bmN = 0;
+    try { bmOn = !!bmPageBookmark(cur.page); bmN = cur.id ? bmList(cur.id).length : 0; } catch (e) {}
     return {
       open: cur.open, id: cur.id, page: cur.page, pages: cur.pages,
       pageW: cur.pageW, pageH: cur.pageH, gap: cur.gap, fontSize: cur.fontSize, theme: cur.theme,
       ttsOn: cur.ttsOn, ttsTries: cur.ttsTries, blocks: blockEls.length, toc: (cur.data && cur.data.toc && cur.data.toc.length) || 0,
-      chars: (cur.data && cur.data.chars) || 0
+      chars: (cur.data && cur.data.chars) || 0,
+      bookmarked: bmOn, bookmarkCount: bmN, sheetTab: cur.sheetTab
     };
   }
 
@@ -460,9 +743,14 @@
   } catch (e) {}
 
   root.HaebomReader = {
-    version: "2.2.0",
+    version: "2.3.0",
     open: open, close: close, next: next, prev: prev, go: go,
     isOpen: isOpen, debug: debug,
+    bookmark: {
+      storageKey: LS_BM,
+      list: bmList, count: bmCount, remove: bmRemove, toggle: toggleBookmark,
+      resolvePage: bmResolvePage, anchor: bmAnchorAt
+    },
     _setFont: setFont, _theme: cycleTheme,
     _resetPrefs: function () { cur.fontSize = (root.innerWidth && root.innerWidth < 640) ? 19 : 20; cur.theme = "paper"; savePrefs(); }
   };

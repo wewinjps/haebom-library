@@ -1,4 +1,4 @@
-# 책을 나누다 · 모두의 도서관 (v2.2)
+# 책을 나누다 · 모두의 도서관 (v2.3)
 
 > **책으로 세상을 잇는 사회적 가치 플랫폼**
 > https://wewinjps.github.io/haebom-library/
@@ -9,6 +9,7 @@
 - 첫 화면: **매 접속(페이지 로드/새로고침)마다 10.0초 황금빛 문 오프닝** — 0~7.0s 문이 열리며 중앙 버퍼링 바 0→100% · 7.0~9.2s 황금빛 광선·금가루 클라이맥스 · 9.2~10.0s 황금빛이 걷히며 홈 최상단으로 전환 → 도서관 내부 사진형 히어로(`책을 나누다` / `모두의 도서관` / 슬로건)
 - 도서 카드: 표지 · 제목 · 원제 · 작가 · 장르 · 쪽수 · **`📖 읽기 전용`(큰 주 버튼) · `🎧 듣기 전용`** — `PDF 저장` 없음
 - 리더(`modules/book-reader.js`): 화면 가득 **1장씩 넘기는 페이지형 e북 리더** — 큰 글자(모바일 19px·데스크톱 20px, A-/A+ 16~26px) · 좌/우 탭·버튼·스와이프·키보드 ←/→ · 하단 `1 / N쪽` 슬라이더 · 목차 시트 · 테마(따뜻한 종이/다크/화이트) · 이어읽기 · 현재 장 TTS
+- **책갈피(v2.3)**: 리더 상단 `🔖` 1탭으로 보던 쪽 저장/해제(금빛 활성 + 토스트) · 리더 `목차 | 책갈피 (N)` 탭 시트에서 `장 제목 · N쪽 · 첫 줄 미리보기` 목록·점프·`×` 삭제 · 홈 히어로 아래 **`🔖 내 책갈피 — 보던 페이지 바로 열기`** 코너(책갈피 1개 이상일 때만) · 도서 카드 금빛 `🔖 N` 배지 · `localStorage["hb23.bookmarks.v1"]`에 `pageIndex · paraIndex · snippet(40자) · chapter · ts` 저장(글자 크기·화면이 바뀌어도 문단 앵커로 위치 복원)
 - 듣기: MP3 오디오북 7종(하단 고정 미니 플레이어 · 트랙 시트 · 배속 · 취침 타이머) + 나머지 49권은 브라우저 TTS 낭독(리더 안 `🔊 이 장 듣기`)
 - 보호(`modules/content-guard.js`): 우클릭·복사·드래그·단축키(Ctrl/Cmd+S·P·U·C·Shift+I 등)·PrintScreen 가로채기 · 포커스 이탈/백그라운드 가림막(privacy veil) · 대각선 워터마크 · `@media print` 인쇄 차단 · 공개 저장소에 `.pdf` 원본 0건
 - UI 10개 언어: `ko`(기본) · `en` · `ja` · `zh-CN` · `zh-TW` · `es` · `fr` · `de` · `pt` · `hi`
@@ -29,7 +30,7 @@ modules/audiobook-player.js    MP3 오디오북 플레이어(미니 플레이어
 modules/monetization-slots.js  광고 슬롯(자체 배너) · 자율 모금함(결제 잠금)
 modules/haebom-community.js    하트·한 줄 서평(로컬 체험 모드 기본)
 config/site.json               브랜드 3단 위계 · 언어 · 오프닝(10000ms)
-config/i18n/*.json             10개 언어 번역 팩 (210키 × 10, 동일 키세트)
+config/i18n/*.json             10개 언어 번역 팩 (221키 × 10, 동일 키세트 · v2.3 bm.* 11키 포함)
 config/monetization.json       운영·광고·모금함 설정 (외부 광고 0건 · 결제 잠금)
 config/community.json          커뮤니티 백엔드 설정 (api_base 빈 값 = 로컬 안전 모드)
 data/catalog.json              도서 56권 메타(제목·작가·장르·쪽수·차례·소개·오디오 트랙 · reader 경로)
@@ -38,7 +39,8 @@ assets/covers/*.webp           표지 썸네일 56장 (440px · 구 브랜드/�
 assets/og-books-shared-v22.jpg OG 공유 배너(1200×630 · library-hero.webp 기반)
 assets/hero/library-hero.webp  사진형 히어로 배경(1600×900)
 assets/intro/*                 오프닝 문·복도·서재 원화
-tests/e2e.py                   Playwright E2E (로컬/라이브)
+tests/e2e.py                   Playwright E2E — v2.2 회귀(63체크)
+tests/e2e_v23_bookmarks.py     Playwright E2E — v2.3 책갈피(50체크) + 스크린샷 2장
 ```
 
 ## 호스팅
@@ -62,5 +64,6 @@ tests/e2e.py                   Playwright E2E (로컬/라이브)
 
 ```bash
 ./scripts/serve.sh 8790            # 로컬 정적 서버
-python3 tests/e2e.py http://127.0.0.1:8790/ /workspace/work/v2.2/screenshots_local   # Playwright E2E
+python3 tests/e2e.py http://127.0.0.1:8790/ /workspace/work/v2.2/screenshots_local         # v2.2 회귀 E2E
+python3 tests/e2e_v23_bookmarks.py http://127.0.0.1:8790/ /workspace/work/v2.3/screenshots_local   # v2.3 책갈피 E2E
 ```

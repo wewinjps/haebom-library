@@ -1,4 +1,4 @@
-# 모듈 · 설정 문서 (v2.2)
+# 모듈 · 설정 문서 (v2.3)
 
 ## config/site.json
 | 키 | 값 | 설명 |
@@ -46,15 +46,22 @@
 ## modules/book-reader.js — `HaebomReader`
 | 메서드 | 설명 |
 | --- | --- |
-| `open(bookId, {title, tts, page})` | 풀스크린 읽기 전용 리더 열기(본문 JSON 로드 · 페이지네이션 · 이어읽기) |
+| `open(bookId, {title, tts, page, bookmark})` | 풀스크린 읽기 전용 리더 열기(본문 JSON 로드 · 페이지네이션 · 이어읽기) · `bookmark`면 오프닝 없이 그 책갈피 쪽으로 복원 |
 | `close()` | 리더 닫기(TTS 정지) |
 | `next()` · `prev()` · `go(page)` | 장 넘기기 |
-| `isOpen()` · `debug()` | 상태(open·page·pages·pageW·pageH·fontSize·theme·ttsOn·blocks·toc) |
+| `isOpen()` · `debug()` | 상태(open·page·pages·pageW·pageH·fontSize·theme·ttsOn·blocks·toc·bookmarked·bookmarkCount·sheetTab) |
+| `bookmark.list(bookId?)` | 책갈피 목록(bookId 지정 시 그 책만, 미지정 시 전체 최신순) |
+| `bookmark.count(bookId?)` · `bookmark.toggle()` · `bookmark.remove(bookId, bm)` | 개수 · 현재 쪽 1탭 저장/해제 · 개별 삭제 |
+| `bookmark.resolvePage(bm)` · `bookmark.anchor(p)` | 책갈피 → 현재 레이아웃 쪽 복원 · 쪽 → 앵커 계산 |
 
 - 레이아웃: CSS 다단(`column-width = 페이지 폭`, `column-fill: auto`) → `flow.scrollWidth`로 총 장수 계산, `translateX(-page*(pageW+gap))`로 장 이동.
-- 조작: 좌/우 탭 · 이전/다음 버튼 · 터치 스와이프 · 키보드(←/→/PageUp/PageDown/Home/End/Esc) · 슬라이더 · 목차 시트.
+- 조작: 좌/우 탭 · 이전/다음 버튼 · 터치 스와이프 · 키보드(←/→/PageUp/PageDown/Home/End/Esc) · 슬라이더 · 목차 시트(`목차 | 책갈피 (N)` 탭).
 - 글자: 모바일 19px · 데스크톱 20px 기본, A-/A+ 16~26px. 테마: paper/dark/white.
 - 저장: `localStorage["hb22.reader.pos.<id>"] = {p, ts}`, `localStorage["hb22.reader.prefs"] = {fs, theme}`.
+- 책갈피 저장(v2.3): `localStorage["hb23.bookmarks.v1"] = {v:1, items:{<bookId>:[{bookId, pageIndex, paraIndex, snippet(≤40자), chapter, ts}]}}`.
+  · 앵커 = 그 쪽에서 시작하는 첫 문단(`paraIndex`) + 첫 줄 앞 40자(`snippet`) + 장 제목(`chapter`).
+  · 복원 = `paraIndex`(스니펫 앞부분 대조) → 스니펫 검색 → `pageIndex` 폴백 순서로 쪽 계산 → 글자 크기·화면이 바뀌어도 비슷한 위치.
+  · 상단 `🔖` 버튼(금빛 활성 + 토스트) · 목차 시트 `책갈피 (N)` 탭(목록·점프·`×` 삭제·빈 상태 안내) · 홈 코너/카드 배지는 `hb-bookmarks-changed` 이벤트로 동기화.
 - 워터마크: `.reader__wm` 대각선 반복 텍스트(투명도 0.055). TTS: 현재 장에 보이는 블록만 모아 150자 청크로 낭독.
 
 ## modules/content-guard.js — `HaebomGuard`
@@ -94,5 +101,6 @@
 - `renderDonation(el)` · `providerSummary()` · `shouldInsert(placement, i)` · `configure(cfg)`.
 
 ## config/i18n/<lang>.json
-- 10개 언어 **210키 동일 키세트**. v2.2 추가: `card.read_only`, `card.listen_only`, `book.read_only`, `book.listen_only`, `book.keep_note`, `audio.read`, `reader.*`(18키), `protect.toast`, `protect.print`.
+- 10개 언어 **221키 동일 키세트**. v2.2 추가: `card.read_only`, `card.listen_only`, `book.read_only`, `book.listen_only`, `book.keep_note`, `audio.read`, `reader.*`(18키), `protect.toast`, `protect.print`.
+- v2.3 추가: `bm.*` 11키 — `bm.toggle`, `bm.saved`, `bm.tab`, `bm.add_toast`, `bm.remove_toast`, `bm.empty`, `bm.home_title`, `bm.delete`, `bm.page`, `bm.open_aria`, `bm.fallback_chapter` (10개 언어 모두 동일). `footer.line1` v2.3.
 - 제거: `card.read_pdf`, `card.save_pdf`, `card.audio`, `book.read_pdf`, `book.save_pdf`, `book.open_new`, `book.pdf_label`, `book.pdf_title`, `audio.pdf`.

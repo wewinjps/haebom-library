@@ -241,6 +241,14 @@ button { font-family: inherit; }
   font-size: 10.5px; font-weight: 800; background: rgba(16, 36, 28, .88); color: #ffe9b8;
   border: 1px solid var(--line-strong); border-radius: 999px; padding: 3px 8px;
 }
+/* v2.3: 책갈피가 꽂힌 책에만 조용히 붙는 금빛 배지 */
+.card__bm-flag {
+  position: absolute; right: 7px; bottom: 7px; display: inline-flex; align-items: center; gap: 2px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: .01em;
+  background: rgba(24, 18, 6, .82); color: #f3d27a;
+  border: 1px solid rgba(214, 184, 126, .5); border-radius: 999px; padding: 2px 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+}
 .card__body { padding: 10px 11px 12px; display: flex; flex-direction: column; gap: 3px; flex: 1 1 auto; }
 .card__title { margin: 0; font-family: var(--serif); font-size: 15px; line-height: 1.25; color: var(--cream); overflow-wrap: anywhere; }
 .card__title a { color: inherit; }
@@ -799,6 +807,14 @@ body.guard-veiled .guard-veil { display: flex; }
 }
 .reader__btn:hover { border-color: var(--r-accent); color: var(--r-accent); }
 .reader__btn.is-on { background: var(--r-accent); color: #fffaf0; border-color: var(--r-accent); }
+/* v2.3 책갈피 버튼: 꽂힌 쪽이면 금빛으로 채워진다 */
+.reader__btn--bm { font-size: 15px; line-height: 1; padding: 0 8px; filter: grayscale(.7) opacity(.72); }
+.reader__btn--bm:hover { filter: none; }
+.reader__btn--bm.is-on, .reader__btn--bm.is-on:hover {
+  filter: none; background: linear-gradient(180deg, #ffe7a3 0%, #e0ac33 100%);
+  border-color: #f6dc8f; color: #3d2800;
+  box-shadow: 0 0 0 2px rgba(224, 172, 51, .26), 0 4px 14px rgba(224, 172, 51, .45);
+}
 .reader__title {
   flex: 1 1 auto; min-width: 0; text-align: center; font-family: var(--serif); font-weight: 700;
   font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -852,7 +868,8 @@ body.guard-veiled .guard-veil { display: flex; }
   font: 700 15px/1.6 var(--sans); opacity: .99;
 }
 .reader.is-veiled .reader__veil { display: flex; }
-.reader__toc { position: absolute; inset: 0; z-index: 45; display: none; font-family: var(--sans); }
+/* v2.3: 시트는 상단 바 아래부터 열린다 → 상단 🔖 버튼이 항상 보이고 누를 수 있다 */
+.reader__toc { position: absolute; left: 0; right: 0; bottom: 0; top: 54px; z-index: 45; display: none; font-family: var(--sans); }
 .reader__toc.is-open { display: block; }
 .reader__toc-bg { position: absolute; inset: 0; background: rgba(0, 0, 0, .5); }
 .reader__toc-panel {
@@ -860,9 +877,25 @@ body.guard-veiled .guard-veil { display: flex; }
   background: var(--r-sheet); border-left: 1px solid var(--r-line); box-shadow: -14px 0 40px rgba(0, 0, 0, .3);
   display: flex; flex-direction: column;
 }
-.reader__toc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 13px 14px; border-bottom: 1px solid var(--r-line); }
+.reader__toc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--r-line); }
 .reader__toc-head h2 { margin: 0; font-family: var(--serif); font-size: 18px; color: var(--r-fg); }
+.reader__tabs { display: inline-flex; align-items: center; gap: 3px; padding: 3px; border: 1px solid var(--r-line); border-radius: 999px; background: var(--r-btn); min-width: 0; }
+.reader__tab { border: 0; background: transparent; color: var(--r-muted); font: 800 12.5px/1 var(--sans); padding: 8px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.reader__tab:hover { color: var(--r-accent); }
+.reader__tab.is-active { background: var(--r-accent); color: var(--r-sheet); }
 .reader__toc-list { flex: 1 1 auto; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+.reader__toc-list[hidden], .reader__bm-list[hidden] { display: none; }
+.reader__bm-list { flex: 1 1 auto; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.reader__bm-item { display: flex; align-items: stretch; gap: 0; border: 1px solid var(--r-line); background: var(--r-card); border-radius: 10px; overflow: hidden; }
+.reader__bm-main { flex: 1 1 auto; min-width: 0; text-align: left; background: transparent; border: 0; padding: 9px 10px; cursor: pointer; color: var(--r-fg); display: flex; flex-direction: column; gap: 3px; font-family: var(--sans); }
+.reader__bm-main:hover { background: rgba(138, 100, 23, .08); }
+.reader__bm-meta { display: flex; align-items: baseline; gap: 0; min-width: 0; font-size: 12.5px; font-weight: 800; }
+.reader__bm-chapter { color: var(--r-accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.reader__bm-dot, .reader__bm-page { flex: 0 0 auto; color: var(--r-muted); padding-left: 5px; }
+.reader__bm-snip { font-family: var(--serif); font-size: 12.5px; line-height: 1.45; color: var(--r-fg); opacity: .82; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reader__bm-x { flex: 0 0 auto; width: 42px; border: 0; border-left: 1px solid var(--r-line); background: transparent; color: var(--r-muted); font-size: 14px; cursor: pointer; }
+.reader__bm-x:hover { color: #b23b2e; background: rgba(178, 59, 46, .08); }
+.reader__bm-empty { padding: 20px 14px; margin: 0; color: var(--r-muted); font-size: 13px; line-height: 1.6; text-align: center; }
 .reader__toc-item {
   text-align: left; background: transparent; border: 0; color: var(--r-fg); font: 600 14px/1.45 var(--sans);
   padding: 9px 10px; border-radius: 8px; cursor: pointer;
@@ -878,6 +911,7 @@ body.guard-veiled .guard-veil { display: flex; }
 @media (max-width: 640px) {
   .reader { --r-fs: 19px; }
   .reader__bar { height: 50px; gap: 4px; padding: 0 8px; }
+  .reader__toc { top: 50px; }
   .reader__btn { height: 34px; min-width: 34px; padding: 0 9px; font-size: 12px; }
   .reader__title { font-size: 13.5px; }
   .reader__viewport { padding: 8px 34px; }
@@ -890,6 +924,43 @@ body.guard-veiled .guard-veil { display: flex; }
 }
 @media (max-width: 380px) {
   .reader__tools .reader__btn--theme { display: none; }
+}
+
+/* ==========================================================================
+   v2.3 — 홈 '🔖 내 책갈피' 바로가기 코너 (책갈피 1개 이상일 때만 표시)
+   ========================================================================== */
+.bm-home { padding: 20px 0 2px; }
+.bm-home__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 9px; }
+.bm-home__head h2 { margin: 0; font-family: var(--serif); font-size: clamp(17px, 2.1vw, 22px); line-height: 1.3; color: var(--gold-hi); }
+.bm-home__row {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(232px, 265px);
+  gap: 10px; overflow-x: auto; padding: 2px 2px 10px; scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+.bm-card {
+  scroll-snap-align: start; display: flex; align-items: stretch; min-width: 0;
+  border: 1px solid var(--line-strong); border-radius: 12px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(214, 184, 126, .13), rgba(255, 255, 255, .02));
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .26);
+}
+.bm-card__open {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 9px;
+  padding: 8px; border: 1px solid transparent; background: transparent; color: inherit;
+  text-align: left; cursor: pointer; font-family: var(--sans); border-radius: 0;
+}
+.bm-card__open:hover { background: rgba(214, 184, 126, .1); }
+.bm-card__cover { width: 44px; height: 60px; object-fit: cover; border-radius: 6px; flex: 0 0 auto; box-shadow: 0 3px 10px rgba(0, 0, 0, .42); }
+.bm-card__txt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; }
+.bm-card__title { font-family: var(--serif); font-weight: 800; font-size: 13.5px; line-height: 1.3; color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bm-card__meta { display: flex; align-items: baseline; min-width: 0; font-size: 11px; font-weight: 800; color: var(--gold-hi); white-space: nowrap; overflow: hidden; }
+.bm-card__chap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bm-card__pg { flex: 0 0 auto; white-space: nowrap; }
+.bm-card__snip { font-family: var(--serif); font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bm-card__x { flex: 0 0 auto; width: 32px; border: 0; border-left: 1px solid var(--line); background: rgba(0, 0, 0, .2); color: var(--muted); font-size: 13px; cursor: pointer; }
+.bm-card__x:hover { color: #fff; background: rgba(214, 184, 126, .25); }
+@media (max-width: 640px) {
+  .bm-home { padding: 16px 0 0; }
+  .bm-home__row { grid-auto-columns: minmax(216px, 244px); }
 }
 
 /* ==========================================================================
