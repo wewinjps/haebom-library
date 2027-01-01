@@ -307,6 +307,11 @@ def phase_v3_desktop(browser):
         page.wait_for_selector("[data-testid=account-page]", timeout=20000)
         page.click("[data-testid=auth-tab-register]")
         page.wait_for_selector("[data-testid=register-form]", timeout=6000)
+        reg_btn_txt = page.inner_text("[data-testid=reg-submit]").strip()
+        reg_panel_txt = page.inner_text("[data-testid=register-panel]")
+        check("v301_register_button_simple_and_no_recovery_code_text",
+              reg_btn_txt == "회원가입" and "1회용 복구코드 받기" not in reg_panel_txt and "10초 가입" in reg_panel_txt,
+              {"btn": reg_btn_txt, "lead": page.inner_text("[data-testid=register-lead]")})
         qr_badge = page.inner_text("[data-testid=qr-badge-code]")
         check("v30_qr_query_autodetected_on_register", qr_badge == "QR-DG001-LOBBY" and page.locator("[data-testid=reg-qr-code]").count() == 1, qr_badge)
         page.fill("[data-testid=reg-username]", USER)
@@ -318,17 +323,20 @@ def phase_v3_desktop(browser):
         code1 = page.inner_text("[data-testid=recovery-code]").strip()
         state["code1"] = code1
         notice = page.inner_text("[data-testid=recovery-notice]")
-        disabled_before = page.is_disabled("[data-testid=recovery-close]")
+        rec_title = page.inner_text("[data-testid=recovery-title]")
+        enter_enabled = not page.is_disabled("[data-testid=recovery-enter]")
+        enter_label = page.inner_text("[data-testid=recovery-enter]").strip()
+        checkbox_count = page.locator("[data-testid=recovery-check]").count()
         page.screenshot(path=os.path.join(OUT, "v30_recovery_code.png"))
         page.click("[data-testid=recovery-copy]")
         page.wait_for_timeout(1000)
         copy_state = page.inner_text("[data-testid=recovery-copy-state]")
-        page.check("[data-testid=recovery-check]")
-        enabled_after = not page.is_disabled("[data-testid=recovery-close]")
         check("v30_register_recovery_code_one_time_screen",
-              bool(re.match(r"^[A-Z0-9]{5}-[A-Z0-9]{5}$", code1)) and "한 번만" in notice and disabled_before and enabled_after and bool(copy_state),
-              {"code_len": len(code1), "notice": notice[:60], "disabled_before": disabled_before, "enabled_after": enabled_after, "copy_state": copy_state})
-        page.click("[data-testid=recovery-close]")
+              bool(re.match(r"^[A-Z0-9]{5}-[A-Z0-9]{5}$", code1)) and "한 번만" in notice
+              and rec_title == "환영합니다! 회원가입이 완료됐어요." and enter_label == "내 서재로 바로 들어가기"
+              and enter_enabled and checkbox_count == 0 and bool(copy_state),
+              {"code_len": len(code1), "title": rec_title, "notice": notice[:60], "enter_enabled": enter_enabled, "checkbox": checkbox_count, "copy_state": copy_state})
+        page.click("[data-testid=recovery-enter]")
         page.wait_for_selector("[data-testid=my-library-page]", timeout=15000)
         page.wait_for_function("() => { const e = document.querySelector('[data-testid=mylib-sub]'); return e && e.textContent.includes('즐겨찾기 1') && e.textContent.includes('책갈피 1'); }", timeout=20000)
         page.wait_for_timeout(700)
@@ -494,14 +502,16 @@ def phase_v3_desktop(browser):
         code2 = page.inner_text("[data-testid=recovery-code]").strip()
         state["code2"] = code2
         st_old, old_res = api_call("POST", "/auth/recover-with-code", {"username": USER, "recovery_code": state["code1"], "new_password": "Third2027z"}, token=None)
-        page.check("[data-testid=recovery-check]")
-        page.click("[data-testid=recovery-close]")
+        enter2_enabled = not page.is_disabled("[data-testid=recovery-enter]")
+        enter2_label = page.inner_text("[data-testid=recovery-enter]").strip()
+        page.click("[data-testid=recovery-enter]")
         page.wait_for_selector("[data-testid=my-library-page]", timeout=15000)
         check("v30_recover_with_code_issues_new_code_and_old_code_invalid",
               code2 != state["code1"] and bool(re.match(r"^[A-Z0-9]{5}-[A-Z0-9]{5}$", code2))
               and st_old == 400 and old_res.get("error") == "invalid_recovery_code"
+              and enter2_enabled and enter2_label == "내 서재로 바로 들어가기"
               and page.evaluate("() => window.HaebomV3.isLoggedIn()") is True,
-              {"code2_len": len(code2), "old_code_status": st_old, "old_code_error": old_res.get("error")})
+              {"code2_len": len(code2), "old_code_status": st_old, "old_code_error": old_res.get("error"), "enter": [enter2_enabled, enter2_label]})
 
         # ── 12) 회원 탈퇴 (비번 재확인 → DELETE /auth/account) ──
         page.goto(BASE + "?v=300#/account", wait_until="domcontentloaded")
@@ -712,8 +722,8 @@ def phase_repo():
 
     html = open(os.path.join(REPO, "index.html"), encoding="utf-8").read()
     check("repo_v300_cache_bust_markers",
-          all(x in html for x in ["app.css?v=300", "intro.js?v=300", "app.js?v=300",
-                                  "hb3-core.js?v=300", "hb3-auth.js?v=300", "hb3-my.js?v=300", "hb3-library.js?v=300"]) and "v3.0" in html,
+          all(x in html for x in ["app.css?v=301", "intro.js?v=300", "app.js?v=300",
+                                  "hb3-core.js?v=300", "hb3-auth.js?v=301", "hb3-my.js?v=300", "hb3-library.js?v=300"]) and "v3.0" in html,
           None)
     check("repo_index_no_external_sales_links_no_pdf",
           not re.search(r'<a[^>]+href="https?://', html) and ".pdf" not in html.lower() and "기부" not in html, None)

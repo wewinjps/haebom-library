@@ -88,7 +88,8 @@
     var qr = V3.pendingQr();
     return '<div class="hb3-panel" data-testid="register-panel">' +
       '<h2 class="hb3-h2">새 서재 만들기 <span class="hb3-chip">선택 · 결제 0원</span></h2>' +
-      '<p class="hb3-small hb3-muted">아이디는 영문 소문자·숫자·_ 3~24자, 비밀번호는 8자 이상(영문·숫자 포함)입니다. 실명·전화번호는 받지 않습니다.</p>' +
+      '<p class="hb3-small hb3-muted" data-testid="register-lead">아이디·비밀번호만으로 10초 가입 · 이메일 선택 · 실명/전화 수집 0</p>' +
+      '<p class="hb3-small hb3-muted">아이디는 영문 소문자·숫자·_ 3~24자, 비밀번호는 8자 이상(영문·숫자 포함)입니다.</p>' +
       qrInfo(qr) +
       alertEl("err", A.error, "register-error") +
       '<form class="hb3-form" id="hb3-register-form" data-testid="register-form" autocomplete="off" novalidate>' +
@@ -102,7 +103,7 @@
           '<input class="hb3-input" id="reg-email" data-testid="reg-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="fan@example.com (비워도 됩니다)" maxlength="200"></label>' +
         (qr ? '<p class="hb3-small hb3-muted">QR 코드: <code data-testid="reg-qr-code">' + esc(qr) + '</code> — 가입과 함께 자동 연결됩니다.</p>' : '') +
         '<div class="hb3-form__actions">' +
-          '<button type="submit" class="btn btn--gold btn--xl hb3-submit" data-testid="reg-submit">회원가입 → 1회용 복구코드 받기</button>' +
+          '<button type="submit" class="btn btn--gold btn--xl hb3-submit" data-testid="reg-submit">회원가입</button>' +
         '</div>' +
       '</form>' +
       '<p class="hb3-small hb3-muted hb3-divider">이미 계정이 있으신가요? <button type="button" class="hb3-linkbtn hb3-linkbtn--inline" data-auth-goto="login" data-testid="register-goto-login">로그인</button></p>' +
@@ -145,21 +146,27 @@
 
   function recoveryScreenHtml(code, notice, opts) {
     opts = opts || {};
-    var title = opts.title || "1회용 복구코드가 발급되었습니다";
-    var closeLabel = opts.closeLabel || "복구코드를 적었습니다 · 내 서재로 →";
-    return '<div class="hb3-card hb3-card--pad hb3-recovery" data-testid="recovery-screen">' +
-      '<p class="hb3-recovery__eyebrow">ONE-TIME RECOVERY CODE</p>' +
-      '<h2 class="hb3-h2">' + esc(title) + '</h2>' +
-      '<div class="hb3-recovery__code" data-testid="recovery-code" aria-label="1회용 복구코드">' + esc(code) + '</div>' +
-      '<p class="hb3-recovery__notice" data-testid="recovery-notice">' + esc(notice || "이 1회용 복구코드는 지금 한 번만 표시됩니다. 안전한 곳에 적어 두세요. 비밀번호를 잊으면 관리자 없이 이 코드로 스스로 재설정할 수 있고, 사용하면 새 코드가 재발급됩니다.") + '</p>' +
-      '<div class="hb3-recovery__tools">' +
-        '<button type="button" class="btn btn--ghost" data-recovery-copy data-testid="recovery-copy">📋 복구코드 복사</button>' +
-        '<span class="hb3-small hb3-muted" data-recovery-copy-state data-testid="recovery-copy-state"></span>' +
+    var isReset = opts.variant === "reset";
+    var title = opts.title || (isReset ? "비밀번호를 재설정했어요" : "환영합니다! 회원가입이 완료됐어요.");
+    var eyebrow = opts.eyebrow || (isReset ? "PASSWORD RESET · NEW RECOVERY CODE" : "WELCOME · MY SHELF IS READY");
+    var enterLabel = opts.enterLabel || "내 서재로 바로 들어가기";
+    var lead = opts.lead || (isReset ? "새 비밀번호로 바로 로그인되었어요. 내 서재가 그대로 기다리고 있습니다." : "아이디·비밀번호만으로 10초 가입 완료 · 이메일 선택 · 실명/전화 수집 0");
+    var codeNotice = notice || "비밀번호를 잊으셨을 때 쓸 수 있는 비상 복구코드예요 (나중에 필요하면 메모해 두세요 · 지금 한 번만 표시)";
+    return '<div class="hb3-card hb3-card--pad hb3-recovery" data-testid="recovery-screen" data-recovery-variant="' + (isReset ? "reset" : "signup") + '">' +
+      '<p class="hb3-recovery__eyebrow">' + esc(eyebrow) + '</p>' +
+      '<h2 class="hb3-h2" data-testid="recovery-title">' + esc(title) + '</h2>' +
+      '<p class="hb3-recovery__lead" data-testid="recovery-lead">' + esc(lead) + '</p>' +
+      '<div class="hb3-recovery__actions hb3-recovery__actions--primary">' +
+        '<button type="button" class="btn btn--gold btn--xl" data-recovery-enter data-testid="recovery-enter">' + esc(enterLabel) + '</button>' +
       '</div>' +
-      '<label class="hb3-check"><input type="checkbox" data-recovery-check data-testid="recovery-check"> ' +
-        '<span>이 1회용 복구코드를 안전한 곳에 적어 두었습니다. <b>이 화면을 닫으면 다시 볼 수 없습니다.</b></span></label>' +
-      '<div class="hb3-recovery__actions">' +
-        '<button type="button" class="btn btn--gold btn--xl" data-recovery-close data-testid="recovery-close" disabled>' + esc(closeLabel) + '</button>' +
+      '<div class="hb3-recovery__codecard" data-testid="recovery-code-card">' +
+        '<p class="hb3-recovery__codecard-title">비상 복구코드 <span class="hb3-recovery__codecard-tag">1회용</span></p>' +
+        '<div class="hb3-recovery__code" data-testid="recovery-code" aria-label="1회용 복구코드">' + esc(code) + '</div>' +
+        '<div class="hb3-recovery__tools">' +
+          '<button type="button" class="btn btn--ghost" data-recovery-copy data-testid="recovery-copy">📋 복구코드 복사</button>' +
+          '<span class="hb3-small hb3-muted" data-recovery-copy-state data-testid="recovery-copy-state"></span>' +
+        '</div>' +
+        '<p class="hb3-recovery__notice" data-testid="recovery-notice">' + esc(codeNotice) + '</p>' +
       '</div>' +
     '</div>';
   }
@@ -268,18 +275,10 @@
   }
   function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
 
-  function showRecovery(code) {
-    var v = document.getElementById("view");
-    var wrap = document.createElement("div");
-    wrap.className = "wrap";
-    wrap.innerHTML = '<div class="hb3-page hb3-recoverypage">' + recoveryScreenHtml(code, null) + '</div>';
-    v.innerHTML = "";
-    v.appendChild(wrap);
-    try { window.scrollTo(0, 0); } catch (e) {}
-    var box = wrap;
+  // 가입 완료 · 비밀번호 재설정 완료 화면 — 체크 없이 큰 버튼 1탭 입장 + 복구코드는 아래 보조 카드
+  function bindRecoveryScreen(box, code) {
     var copyBtn = box.querySelector("[data-recovery-copy]");
-    var check = box.querySelector("[data-recovery-check]");
-    var closeBtn = box.querySelector("[data-recovery-close]");
+    var enterBtn = box.querySelector("[data-recovery-enter]");
     var copyState = box.querySelector("[data-recovery-copy-state]");
     if (copyBtn) copyBtn.addEventListener("click", function () {
       U.copyText(code).then(function (ok) {
@@ -288,12 +287,26 @@
         U.toast(ok ? "복구코드를 복사했습니다." : "복사할 수 없습니다 — 코드를 직접 적어 주세요.");
       });
     });
-    if (check && closeBtn) check.addEventListener("change", function () { closeBtn.disabled = !check.checked; });
-    if (closeBtn) closeBtn.addEventListener("click", function () {
-      A.tab = "login"; A.error = null; A.notice = null; A.forceForm = false;
-      if (location.hash === "#/my-library") renderAccount(); else location.hash = "#/my-library";
+    if (enterBtn) enterBtn.addEventListener("click", function () {
+      A.tab = "login"; A.error = null; A.notice = null; A.forceForm = false; A.me = null;
+      if (location.hash === "#/my-library") {
+        try { window.dispatchEvent(new Event("hashchange")); } catch (e) { location.hash = "#/my-library"; }
+      } else location.hash = "#/my-library";
     });
   }
+
+  function renderRecovery(code, notice, opts) {
+    var v = document.getElementById("view");
+    var wrap = document.createElement("div");
+    wrap.className = "wrap";
+    wrap.innerHTML = '<div class="hb3-page hb3-recoverypage">' + recoveryScreenHtml(code, notice, opts) + '</div>';
+    v.innerHTML = "";
+    v.appendChild(wrap);
+    try { window.scrollTo(0, 0); } catch (e) {}
+    bindRecoveryScreen(wrap, code);
+  }
+
+  function showRecovery(code, opts) { renderRecovery(code, null, opts); }
 
   function bind() {
     U.qsa("[data-auth-tab]").forEach(function (b) {
@@ -349,8 +362,7 @@
           var code = res.recovery_code || "";
           V3.clearPendingQr();
           A.forceForm = false; A.me = null; A.error = null;
-          if (res.recovery_code_notice) { /* 응답 안내를 그대로 사용 */ }
-          showRecoveryWithNotice(code, res.recovery_code_notice);
+          showRecoveryWithNotice(code, null, { variant: "signup" });
         } else {
           A.error = (res && res.message) || "회원가입에 실패했습니다.";
           renderAccount();
@@ -374,7 +386,7 @@
         if (res && res.ok) {
           A.forceForm = false; A.me = null; A.error = null;
           U.toast("비밀번호를 재설정했습니다 · 새 1회용 복구코드가 발급되었습니다.");
-          showRecoveryWithNotice(res.new_recovery_code || "", res.recovery_code_notice || "새 1회용 복구코드가 발급되었습니다. 이전 복구코드와 이전 로그인 세션은 모두 사용할 수 없습니다. 새 코드는 지금 한 번만 표시됩니다.");
+          showRecoveryWithNotice(res.new_recovery_code || "", res.recovery_code_notice || "새 1회용 복구코드가 발급되었습니다. 이전 복구코드와 이전 로그인 세션은 모두 사용할 수 없습니다. 새 코드는 지금 한 번만 표시됩니다.", { variant: "reset" });
         } else {
           A.error = (res && res.message) || "재설정에 실패했습니다.";
           if (res && res._status === 429) A.error = "시도가 많아 잠시 제한되었습니다. 잠시 후 다시 시도해 주세요.";
@@ -442,31 +454,7 @@
     });
   }
 
-  function showRecoveryWithNotice(code, notice) {
-    var v = document.getElementById("view");
-    var wrap = document.createElement("div");
-    wrap.className = "wrap";
-    wrap.innerHTML = '<div class="hb3-page hb3-recoverypage">' + recoveryScreenHtml(code, notice) + '</div>';
-    v.innerHTML = "";
-    v.appendChild(wrap);
-    try { window.scrollTo(0, 0); } catch (e) {}
-    var copyBtn = wrap.querySelector("[data-recovery-copy]");
-    var check = wrap.querySelector("[data-recovery-check]");
-    var closeBtn = wrap.querySelector("[data-recovery-close]");
-    var copyState = wrap.querySelector("[data-recovery-copy-state]");
-    if (copyBtn) copyBtn.addEventListener("click", function () {
-      U.copyText(code).then(function (ok) {
-        if (copyState) copyState.textContent = ok ? "복사되었습니다." : "복사가 막혀 있으면 코드를 직접 적어 주세요.";
-        copyBtn.textContent = ok ? "✓ 복사됨" : "📋 다시 복사";
-        U.toast(ok ? "복구코드를 복사했습니다." : "복사할 수 없습니다 — 코드를 직접 적어 주세요.");
-      });
-    });
-    if (check && closeBtn) check.addEventListener("change", function () { closeBtn.disabled = !check.checked; });
-    if (closeBtn) closeBtn.addEventListener("click", function () {
-      A.tab = "login"; A.error = null; A.notice = null; A.forceForm = false;
-      if (location.hash === "#/my-library") renderAccount(); else location.hash = "#/my-library";
-    });
-  }
+  function showRecoveryWithNotice(code, notice, opts) { renderRecovery(code, notice, opts); }
 
   function bindReset() {
     var f = document.getElementById("hb3-reset-form");
