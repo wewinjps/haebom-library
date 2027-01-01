@@ -90,6 +90,21 @@ def api_call(method, path, body=None, token=None, timeout=30):
         return 0, {"error": "network", "message": str(e)}
 
 
+def wait_fav_sync(page, want, timeout=12):
+    """라이브 지연으로 즐겨찾기 PUT/DELETE 가 아직 비행 중일 수 있어 서버 상태가 기대값이 될 때까지 기다린다."""
+    tok = page.evaluate("() => { const s = JSON.parse(localStorage.getItem('hb3.session.v1') || 'null'); return s ? s.token : null; }")
+    t0 = time.time()
+    last = None
+    while time.time() - t0 < timeout:
+        st, lib = api_call("GET", "/me/library", token=tok)
+        last = lib.get("favorites")
+        if st == 200 and sorted(last or []) == sorted(want):
+            return True
+        time.sleep(0.35)
+    print("wait_fav_sync timeout last=", last, "want=", want, flush=True)
+    return False
+
+
 def img_stats(path):
     from PIL import Image
     import numpy as np
@@ -346,8 +361,10 @@ def phase_v3_desktop(browser):
         page.click("[data-testid=card-fav-vol009-tolstoy]")
         page.wait_for_timeout(700)
         off = page.evaluate("() => ({ p: document.querySelector('[data-testid=card-fav-vol009-tolstoy]').getAttribute('aria-pressed'), ls: JSON.parse(localStorage.getItem('hb3.favorites.v1')||'[]') })")
+        synced_off = wait_fav_sync(page, ["vol002-poe"])
         check("v30_card_favorite_toggle_on_off",
-              on["p"] == "true" and "vol009-tolstoy" in on["ls"] and off["p"] == "false" and "vol009-tolstoy" not in off["ls"], {"on": on, "off": off})
+              on["p"] == "true" and "vol009-tolstoy" in on["ls"] and off["p"] == "false" and "vol009-tolstoy" not in off["ls"] and synced_off,
+              {"on": on, "off": off, "synced": synced_off})
 
         page.goto(BASE + "?v=300#/book/vol003-sherlock", wait_until="domcontentloaded")
         page.wait_for_selector("[data-testid=book-fav]", timeout=15000)
@@ -358,7 +375,8 @@ def phase_v3_desktop(browser):
         page.click("[data-testid=book-fav]")
         page.wait_for_timeout(700)
         p2 = page.get_attribute("[data-testid=book-fav]", "aria-pressed")
-        check("v30_detail_favorite_toggle", p0 == "false" and p1 == "true" and p2 == "false", [p0, p1, p2])
+        synced2 = wait_fav_sync(page, ["vol002-poe"])
+        check("v30_detail_favorite_toggle", p0 == "false" and p1 == "true" and p2 == "false" and synced2, [p0, p1, p2, synced2])
 
         # 리더에서 책갈피 저장 → 2.5초 syncTick 이 서버로 밀어 올림
         page.click("[data-testid=book-read]")
