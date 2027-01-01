@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 로컬 정적 서버 — 해봄 명작 만화·소설방 v1
+# 로컬 정적 서버 — 책을 나누다 · 모두의 도서관 v2.1
 #   ./scripts/serve.sh [port]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 책을 나누다 · 모두의 도서관 v2 — GitHub Pages 배포 스크립트
+# 책을 나누다 · 모두의 도서관 v2.1 — GitHub Pages 배포 스크립트
 #   저장소: wewinjps/haebom-library  ·  Pages: main 브랜치 루트(/) · https://wewinjps.github.io/haebom-library/
 #
 # 준비: gh 가 wewinjps 로그인되어 있어야 한다 (gh auth status).
@@ -7,7 +7,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REPO="wewinjps/haebom-library"
-MSG="${1:-책을 나누다 v2 — golden door intro, site.json brand, 10-language i18n, honest ad note}"
+MSG="${1:-책을 나누다 v2.1 — 한국어 고전 49권 PDF + 오디오북 7종, 사진형 히어로, 외부 판매 링크 0건}"
 
 cd "$ROOT"
 
@@ -22,7 +22,7 @@ git -c user.name="wewinjps" -c user.email="wewinjps@users.noreply.github.com" co
 # 1) 저장소가 없으면 만든다 (public)
 if ! gh repo view "$REPO" >/dev/null 2>&1; then
   gh repo create "$REPO" --public --source=. --remote=origin --push \
-    --description "책을 나누다 · 모두의 도서관 — 퍼블릭 도메인 명작 55편 무료 서재 (정적 사이트)"
+    --description "책을 나누다 · 모두의 도서관 — 한국어 완역 고전 56권 무료 PDF · 오디오북 (정적 사이트)"
 else
   git push -u origin main
 fi

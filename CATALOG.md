@@ -1,97 +1,83 @@
-# 해봄 명작 만화·소설방 v1 — 수록작 카탈로그 (55편)
+# 책을 나누다 · 모두의 도서관 v2.1 — 도서 목록 (56권)
 
-- 빌드 기준: 2026-12-31 (KST) · `data/catalog.json` 자동 생성 문서
-- **합계: 55편** (판타지 8 · 추리·미스터리 8 · SF·환상과학 6 · 고딕·호러 8 · 모험·액션 8 · 고전 문학 11 · 고전 명작 만화 6)
-- 소설 원문: Project Gutenberg 공개 정본(퍼블릭 도메인) 발췌 · 만화: Wikimedia Commons 공식 썸네일 링크(퍼블릭 도메인)
-- 아트표지: 해봄 English Master Edition (EN_001~EN_100)
+빌드: 2027-01-01 · 생성 원본: `data/catalog.json`
 
+## 장르
 
-## 판타지 (Fantasy) — 8편
+- `classics` **고전문학** (25권) — 시대를 이겨낸 문장들
+- `mystery` **추리·미스터리** (3권) — 사건과 단서, 끝까지 추리
+- `gothic` **고딕·호러** (9권) — 유령과 밤, 등골 서늘한 고전
+- `scifi` **SF** (1권) — 기계와 미래, 그 너머의 상상
+- `adventure` **모험** (4권) — 바다와 황야, 그리고 모험
+- `fantasy` **판타지·환상** (3권) — 꿈과 마법, 그리고 다른 세계
+- `fairy` **동화·우화** (4권) — 오래도록 전해온 이야기
+- `wisdom` **삶·지혜** (7권) — 오디오북으로 듣는 인생의 고전
 
-| # | 제목 | 한국어 제목 | 작가 | 연도 | 원문 | 해봄 소장판 |
-|---|---|---|---|---|---|---|
-| 1 | Alice's Adventures in Wonderland | 이상한 나라의 앨리스 | Lewis Carroll | 1865 | [PG #11](https://www.gutenberg.org/ebooks/11) · 발췌 3장 | — |
-| 2 | The Wonderful Wizard of Oz | 오즈의 마법사 | L. Frank Baum | 1900 | [PG #55](https://www.gutenberg.org/ebooks/55) · 발췌 3장 | — |
-| 3 | Peter and Wendy | 피터 팬 | J. M. Barrie | 1911 | [PG #26654](https://www.gutenberg.org/ebooks/26654) · 발췌 3장 | — |
-| 4 | Phantastes | 판타스테스 | George MacDonald | 1858 | [PG #325](https://www.gutenberg.org/ebooks/325) · 발췌 3장 | — |
-| 5 | The Wood Beyond the World | 세계 저편의 숲 | William Morris | 1894 | [PG #3055](https://www.gutenberg.org/ebooks/3055) · 발췌 3장 | — |
-| 6 | The Gods of Pegāna | 페가나의 신들 | Lord Dunsany | 1905 | [PG #8395](https://www.gutenberg.org/ebooks/8395) · 발췌 3장 | — |
-| 7 | Flatland: A Romance of Many Dimensions | 플랫랜드 | Edwin A. Abbott | 1884 | [PG #201](https://www.gutenberg.org/ebooks/201) · 발췌 3장 | — |
-| 8 | A Princess of Mars | 화성의 공주 | Edgar Rice Burroughs | 1912 | [PG #62](https://www.gutenberg.org/ebooks/62) · 발췌 3장 | — |
+## 🎧 오디오북 완역·해설 7종 (실제 성우 MP3 140트랙)
 
-## 추리·미스터리 (Mystery) — 8편
+| # | 제목 | 원제 | 작가 | 장르 | 쪽수 | 트랙 | 길이 | PDF |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 51 | 생각이 사람을 만든다 | As a Man Thinketh | 제임스 앨런 | 삶·지혜 | 36 | 13 | 1시간 12분 | `books/audio-allen.pdf` |
+| 52 | 하루 24시간을 쓰는 법 | How to Live on Twenty-Four Hours a Day | 아널드 베넷 | 삶·지혜 | 54 | 19 | 1시간 58분 | `books/audio-bennett.pdf` |
+| 53 | 내 발밑의 다이아몬드 | Acres of Diamonds | 러셀 H. 콘웰 | 삶·지혜 | 51 | 17 | 2시간 9분 | `books/audio-conwell.pdf` |
+| 54 | 명상록 | Meditations | 마르쿠스 아우렐리우스 | 삶·지혜 | 42 | 18 | 1시간 9분 | `books/audio-meditations.pdf` |
+| 55 | 인생은 왜 이렇게 짧은가 | De Brevitate Vitae | 세네카 | 삶·지혜 | 55 | 26 | 1시간 46분 | `books/audio-seneca.pdf` |
+| 56 | 월든 | Walden | 헨리 데이비드 소로 | 삶·지혜 | 54 | 24 | 1시간 9분 | `books/audio-walden.pdf` |
+| 57 | 부자가 되는 과학 | The Science of Getting Rich | 월러스 D. 와틀스 | 삶·지혜 | 75 | 23 | 2시간 56분 | `books/audio-wattles.pdf` |
 
-| # | 제목 | 한국어 제목 | 작가 | 연도 | 원문 | 해봄 소장판 |
-|---|---|---|---|---|---|---|
-| 1 | Sherlock Holmes: Selected Stories | 셜록 홈즈의 모험 | Arthur Conan Doyle | 1892 | [PG #1661](https://www.gutenberg.org/ebooks/1661) · 발췌 3장 | — |
-| 2 | The Innocence of Father Brown | 브라운 신부의 순수 | G. K. Chesterton | 1911 | [PG #204](https://www.gutenberg.org/ebooks/204) · 발췌 3장 | — |
-| 3 | The Secret Adversary | 비밀의 적 | Agatha Christie | 1922 | [PG #1155](https://www.gutenberg.org/ebooks/1155) · 발췌 3장 | — |
-| 4 | The Mysterious Affair at Styles | 스타일스 저택의 살인 | Agatha Christie | 1920 | [PG #863](https://www.gutenberg.org/ebooks/863) · 발췌 3장 | — |
-| 5 | The Leavenworth Case | 레븐워스 가의 사건 | Anna Katharine Green | 1878 | [PG #4047](https://www.gutenberg.org/ebooks/4047) · 발췌 3장 | — |
-| 6 | The Circular Staircase | 나선 계단 | Mary Roberts Rinehart | 1908 | [PG #434](https://www.gutenberg.org/ebooks/434) · 발췌 2장 | — |
-| 7 | Raffles: The Amateur Cracksman | 신사 도둑 래플스 | E. W. Hornung | 1898 | [PG #706](https://www.gutenberg.org/ebooks/706) · 발췌 3장 | — |
-| 8 | John Thorndyke's Cases | 손드라이크 씨의 사건들 | R. Austin Freeman | 1909 | [PG #13882](https://www.gutenberg.org/ebooks/13882) · 발췌 3장 | — |
+## 한국어 완역 고전 49권 (PDF)
 
-## SF·환상과학 (Science Fiction) — 6편
+| # | 제목 | 원제 | 작가 | 장르 | 쪽수 | PDF |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 오 헨리 베스트 단편선 | Selected Short Stories of O. Henry | 오 헨리 | 고전문학 | 132 | `books/vol001-o-henry.pdf` |
+| 2 | 에드거 앨런 포 미스터리·공포 단편선 | The Best of Edgar Allan Poe | 에드거 앨런 포 | 고딕·호러 | 136 | `books/vol002-poe.pdf` |
+| 3 | 셜록 홈즈 베스트 단편선 | Selected Short Stories of Sherlock Holmes | 아서 코난 도일 | 추리·미스터리 | 176 | `books/vol003-sherlock.pdf` |
+| 4 | 모파상 베스트 단편선 | Selected Short Stories of Guy de Maupassant | 기 드 모파상 | 고전문학 | 163 | `books/vol004-maupassant.pdf` |
+| 5 | 프란츠 카프카 변신 외 단편선 | The Metamorphosis and Other Stories | 프란츠 카프카 | 판타지·환상 | 118 | `books/vol005-kafka.pdf` |
+| 6 | 안톤 체호프 베스트 단편선 | Selected Short Stories of Anton Chekhov | 안톤 체호프 | 고전문학 | 104 | `books/vol006-chekhov.pdf` |
+| 7 | 오스카 와일드 단편선 | Selected Tales of Oscar Wilde | 오스카 와일드 | 동화·우화 | 124 | `books/vol007-wilde.pdf` |
+| 8 | 잭 런던 베스트 단편선 | The Best Short Stories of Jack London | 잭 런던 | 모험 | 106 | `books/vol008-jack-london.pdf` |
+| 9 | 톨스토이 사람은 무엇으로 사는가 외 단편선 | What Men Live By and Other Stories | 레프 톨스토이 | 고전문학 | 133 | `books/vol009-tolstoy.pdf` |
+| 11 | 도스토옙스키 베스트 단편선 | Selected Short Stories of Fyodor Dostoevsky | 표도르 도스토옙스키 | 고전문학 | 102 | `books/vol011-dostoevsky.pdf` |
+| 12 | H. G. 웰스 SF 베스트 단편선 | The Best Science Fiction of H. G. Wells | H. G. 웰스 | SF | 118 | `books/vol012-wells.pdf` |
+| 13 | 러브크래프트 공포 단편선 | The Call of Cthulhu and Other Tales | H. P. 러브크래프트 | 고딕·호러 | 114 | `books/vol013-lovecraft.pdf` |
+| 14 | 스티븐슨 미스터리·모험 단편선 | Tales of Robert Louis Stevenson | 로버트 루이스 스티븐슨 | 고딕·호러 | 126 | `books/vol014-stevenson.pdf` |
+| 15 | 나다니엘 호손 고전 단편선 | Nathaniel Hawthorne: Selected Short Stories | 나다니엘 호손 | 고딕·호러 | 135 | `books/vol015-hawthorne.pdf` |
+| 16 | 쥘 베른 모험·SF 단편선 | Jules Verne: Selected Stories | 쥘 베른 | 모험 | 112 | `books/vol016-verne.pdf` |
+| 17 | 아쿠타가와 류노스케 걸작 단편선 | Selected Stories of Ryunosuke Akutagawa | 아쿠타가와 류노스케 | 고전문학 | 117 | `books/vol017-akutagawa.pdf` |
+| 18 | 고골 환상·풍자 단편선 | Nikolai Gogol: Selected Stories | 니콜라이 고골 | 고전문학 | 124 | `books/vol018-gogol.pdf` |
+| 19 | 푸시킨·투르게네프 러시아 고전 단편선 | Pushkin & Turgenev: Selected Stories | 알렉산드르 푸시킨 · 이반 투르게네프 | 고전문학 | 112 | `books/vol019-pushkin-turgenev.pdf` |
+| 20 | 사키·캐서린 맨스필드 반전·일상 단편선 | Saki & Katherine Mansfield: Selected Stories | 사키 · 캐서린 맨스필드 | 고전문학 | 138 | `books/vol020-saki-mansfield.pdf` |
+| 21 | 체스터턴 브라운 신부 추리 단편선 | Father Brown Stories | G. K. 체스터턴 | 추리·미스터리 | 132 | `books/vol021-chesterton.pdf` |
+| 22 | 모리스 르블랑 괴도 뤼팽 단편선 | Arsene Lupin Stories | 모리스 르블랑 | 추리·미스터리 | 145 | `books/vol022-leblanc.pdf` |
+| 23 | 올컷·버넷 고전 단편선 | Louisa May Alcott & Frances Hodgson Burnett: Selected Stories | 루이자 메이 올컷 · 프랜시스 호지슨 버넷 | 고전문학 | 139 | `books/vol023-alcott-burnett.pdf` |
+| 24 | 마크 트웨인 유머·풍자 단편선 | Mark Twain: Selected Stories | 마크 트웨인 | 고전문학 | 111 | `books/vol024-twain.pdf` |
+| 25 | 조지프 콘래드 바다·심리 단편선 | Heart of Darkness · Youth · The Secret Sharer | 조지프 콘래드 | 모험 | 101 | `books/vol025-conrad.pdf` |
+| 26 | 시튼·키플링 동물·모험 단편선 | Ernest Thompson Seton & Rudyard Kipling: Animal Stories | 어니스트 톰슨 시튼 · 러디어드 키플링 | 모험 | 109 | `books/vol026-seton-kipling.pdf` |
+| 27 | 콜린스·르 파뉘 고딕·미스터리 단편선 | Wilkie Collins & Sheridan Le Fanu: Gothic Tales | 윌키 콜린스 · 셰리든 르 파뉘 | 고딕·호러 | 120 | `books/vol027-collins-lefanu.pdf` |
+| 28 | 헨리 제임스 심리·고스트 단편선 | The Turn of the Screw & The Real Thing | 헨리 제임스 | 고딕·호러 | 108 | `books/vol028-henry-james.pdf` |
+| 29 | 클라이스트·호프만 독일 낭만·환상 단편선 | Kleist & Hoffmann: German Romantic Tales | 하인리히 폰 클라이스트 · E. T. A. 호프만 | 판타지·환상 | 111 | `books/vol029-kleist-hoffmann.pdf` |
+| 30 | M. R. 제임스·블랙우드 유령·괴담 단편선 | M. R. James & Algernon Blackwood: Ghost Stories | M. R. 제임스 · 앨저넌 블랙우드 | 고딕·호러 | 123 | `books/vol030-james-blackwood.pdf` |
+| 31 | 안데르센 명작 동화·단편선 | Hans Christian Andersen: Selected Fairy Tales | 한스 크리스티안 안데르센 | 동화·우화 | 113 | `books/vol031-andersen.pdf` |
+| 32 | 그림 형제 메르헨 베스트 단편선 | Grimm's Fairy Tales: 8 Stories | 야코프 그림 · 빌헬름 그림 | 동화·우화 | 113 | `books/vol032-grimm.pdf` |
+| 33 | 비어스·제이컵스 반전·괴담 단편선 | Ambrose Bierce & W. W. Jacobs: Tales of Twist | 앰브로스 비어스 · W. W. 제이컵스 | 고딕·호러 | 121 | `books/vol033-bierce-jacobs.pdf` |
+| 34 | 찰스 디킨스 크리스마스·고전 단편선 | A Christmas Carol and Other Stories | 찰스 디킨스 | 고전문학 | 127 | `books/vol034-dickens.pdf` |
+| 35 | 현진건 베스트 단편선 | Hyun Jin-geon: Selected Short Stories | 현진건 | 고전문학 | 108 | `books/vol035-hyunjingeon.pdf` |
+| 36 | 허먼 멜빌 바다·인간 단편선 | Bartleby, the Scrivener & Benito Cereno | 허먼 멜빌 | 고전문학 | 123 | `books/vol036-melville.pdf` |
+| 37 | 도데·메리메 프랑스 고전 단편선 | Alphonse Daudet & Prosper Merimee: Selected Stories | 알퐁스 도데 · 프로스페르 메리메 | 고전문학 | 122 | `books/vol037-daudet-merimee.pdf` |
+| 38 | 어빙·헤일 미국 초기 고전 단편선 | Washington Irving & Edward Everett Hale: Early American Stories | 워싱턴 어빙 · 에드워드 에버릿 헤일 | 고딕·호러 | 104 | `books/vol038-irving-hale.pdf` |
+| 39 | 워튼·쇼팽 여성 고전 단편선 | Edith Wharton & Kate Chopin: Selected Stories | 에디스 워튼 · 케이트 쇼팽 | 고전문학 | 142 | `books/vol039-wharton-chopin.pdf` |
+| 40 | 나쓰메 소세키 걸작 단편선 | Natsume Soseki: Selected Stories | 나쓰메 소세키 | 고전문학 | 111 | `books/vol040-soseki.pdf` |
+| 41 | 길먼·주잇 미국 여성 단편선 | Charlotte Perkins Gilman & Sarah Orne Jewett: Selected Stories | 샬럿 퍼킨스 길먼 · 세라 온 주잇 | 고전문학 | 140 | `books/vol041-gilman-jewett.pdf` |
+| 42 | 안드레예프·고리키 러시아 리얼리즘 단편선 | Leonid Andreyev & Maxim Gorky: Selected Stories | 레오니트 안드레예프 · 막심 고리키 | 고전문학 | 117 | `books/vol042-andreyev-gorky.pdf` |
+| 43 | 타고르 인도 서정 단편선 | Rabindranath Tagore: Selected Stories | 라빈드라나트 타고르 | 고전문학 | 119 | `books/vol043-tagore.pdf` |
+| 44 | 이솝 우화 완역·해설 60선 | Aesop's Fables: 60 Classics | 이솝 | 동화·우화 | 138 | `books/vol044-aesop.pdf` |
+| 45 | 이상한 나라의 앨리스 | Alice's Adventures in Wonderland | 루이스 캐럴 | 판타지·환상 | 128 | `books/vol045-alice.pdf` |
+| 46 | 발자크·졸라 프랑스 리얼리즘 단편선 | Honore de Balzac & Emile Zola: Selected Stories | 오노레 드 발자크 · 에밀 졸라 | 고전문학 | 118 | `books/vol046-balzac-zola.pdf` |
+| 47 | 부닌·쿠프린 러시아 명작 단편선 | Ivan Bunin & Alexander Kuprin: Selected Stories | 이반 부닌 · 알렉산드르 쿠프린 | 고전문학 | 132 | `books/vol047-bunin-kuprin.pdf` |
+| 48 | 버지니아 울프 초기 단편선 | Virginia Woolf: Early Short Stories | 버지니아 울프 | 고전문학 | 109 | `books/vol048-woolf.pdf` |
+| 49 | 로렌스·하디 영국 고전 단편선 | D. H. Lawrence & Thomas Hardy: Selected British Stories | D. H. 로렌스 · 토머스 하디 | 고전문학 | 151 | `books/vol049-lawrence-hardy.pdf` |
+| 50 | 제임스 조이스 더블린 사람들 선집 | Dubliners: Selected Stories | 제임스 조이스 | 고전문학 | 145 | `books/vol050-joyce-dubliners.pdf` |
 
-| # | 제목 | 한국어 제목 | 작가 | 연도 | 원문 | 해봄 소장판 |
-|---|---|---|---|---|---|---|
-| 1 | Frankenstein; or, The Modern Prometheus | 프랑켄슈타인 | Mary Shelley | 1818 | [PG #84](https://www.gutenberg.org/ebooks/84) · 발췌 3장 | [Payhip $3.99 ↗](https://payhip.com/b/BdhNy) |
-| 2 | The Lost World | 잃어버린 세계 | Arthur Conan Doyle | 1912 | [PG #139](https://www.gutenberg.org/ebooks/139) · 발췌 3장 | — |
-| 3 | The Machine Stops | 기계가 멈춘다 | E. M. Forster | 1909 | [PG #72890](https://www.gutenberg.org/ebooks/72890) · 발췌 3장 | — |
-| 4 | The Time Machine | 타임머신 | H. G. Wells | 1895 | [PG #35](https://www.gutenberg.org/ebooks/35) · 발췌 3장 | — |
-| 5 | The War of the Worlds | 세계 대전 | H. G. Wells | 1898 | [PG #36](https://www.gutenberg.org/ebooks/36) · 발췌 3장 | — |
-| 6 | Twenty Thousand Leagues under the Sea | 해저 2만 리 | Jules Verne | 1870 | [PG #164](https://www.gutenberg.org/ebooks/164) · 발췌 3장 | — |
-
-## 고딕·호러 (Gothic & Horror) — 8편
-
-| # | 제목 | 한국어 제목 | 작가 | 연도 | 원문 | 해봄 소장판 |
-|---|---|---|---|---|---|---|
-| 1 | Carmilla | 카밀라 | J. Sheridan Le Fanu | 1872 | [PG #10007](https://www.gutenberg.org/ebooks/10007) · 발췌 3장 | — |
-| 2 | The Turn of the Screw | 나사의 회전 | Henry James | 1898 | [PG #209](https://www.gutenberg.org/ebooks/209) · 발췌 3장 | — |
-| 3 | The King in Yellow | 황색의 왕 | Robert W. Chambers | 1895 | [PG #8492](https://www.gutenberg.org/ebooks/8492) · 발췌 3장 | — |
-| 4 | Ghost Stories of an Antiquary | 골동품 수집가의 유령 이야기 | M. R. James | 1904 | [PG #8486](https://www.gutenberg.org/ebooks/8486) · 발췌 3장 | — |
-| 5 | The Legend of Sleepy Hollow | 슬리피 할로우의 전설 | Washington Irving | 1820 | [PG #2048](https://www.gutenberg.org/ebooks/2048) · 발췌 3장 | — |
-| 6 | The Monkey's Paw | 원숭이 손 | W. W. Jacobs | 1902 | [PG #12122](https://www.gutenberg.org/ebooks/12122) · 발췌 3장 | — |
-| 7 | Dracula's Guest | 드라큘라의 손님 | Bram Stoker | 1914 | [PG #10150](https://www.gutenberg.org/ebooks/10150) · 발췌 3장 | — |
-| 8 | The Yellow Wallpaper | 노란 벽지 | Charlotte Perkins Gilman | 1892 | [PG #1952](https://www.gutenberg.org/ebooks/1952) · 발췌 3장 | — |
-
-## 모험·액션 (Adventure) — 8편
-
-| # | 제목 | 한국어 제목 | 작가 | 연도 | 원문 | 해봄 소장판 |
-|---|---|---|---|---|---|---|
-| 1 | The Three Musketeers | 삼총사 | Alexandre Dumas | 1844 | [PG #1257](https://www.gutenberg.org/ebooks/1257) · 발췌 3장 | — |
-| 2 | King Solomon's Mines | 솔로몬 왕의 보물 | H. Rider Haggard | 1885 | [PG #2166](https://www.gutenberg.org/ebooks/2166) · 발췌 3장 | — |
-| 3 | The Scarlet Pimpernel | 홍화꽃 | Baroness Orczy | 1905 | [PG #60](https://www.gutenberg.org/ebooks/60) · 발췌 3장 | — |
-| 4 | The Prisoner of Zenda | 젠다의 죄수 | Anthony Hope | 1894 | [PG #95](https://www.gutenberg.org/ebooks/95) · 발췌 3장 | — |
-| 5 | Scaramouche | 스카라무슈 | Rafael Sabatini | 1921 | [PG #1947](https://www.gutenberg.org/ebooks/1947) · 발췌 3장 | — |
-| 6 | The Call of the Wild | 야성의 부름 | Jack London | 1903 | [PG #215](https://www.gutenberg.org/ebooks/215) · 발췌 3장 | [Payhip $3.99 ↗](https://payhip.com/b/XfCku) |
-| 7 | The Red Badge of Courage | 붉은 무공훈장 | Stephen Crane | 1895 | [PG #73](https://www.gutenberg.org/ebooks/73) · 발췌 3장 | — |
-| 8 | The Man Who Would Be King | 왕이 될 사람 | Rudyard Kipling | 1888 | [PG #8147](https://www.gutenberg.org/ebooks/8147) · 발췌 3장 | — |
-
-## 고전 문학 (Classics) — 11편
-
-| # | 제목 | 한국어 제목 | 작가 | 연도 | 원문 | 해봄 소장판 |
-|---|---|---|---|---|---|---|
-| 1 | Pride and Prejudice | 오만과 편견 | Jane Austen | 1813 | [PG #1342](https://www.gutenberg.org/ebooks/1342) · 발췌 3장 | [Payhip $3.99 ↗](https://payhip.com/b/37WUY) |
-| 2 | Wuthering Heights | 폭풍의 언덕 | Emily Brontë | 1847 | [PG #768](https://www.gutenberg.org/ebooks/768) · 발췌 3장 | — |
-| 3 | The Hunchback of Notre-Dame | 노트르담의 곱추 | Victor Hugo | 1831 | [PG #2610](https://www.gutenberg.org/ebooks/2610) · 발췌 3장 | — |
-| 4 | Selected Stories: The Necklace | 모파상 단편선 | Guy de Maupassant | 1884 | [PG #3080](https://www.gutenberg.org/ebooks/3080) · 발췌 2장 | [Payhip $3.99 ↗](https://payhip.com/b/qLrhR) |
-| 5 | The Metamorphosis | 변신 | Franz Kafka | 1915 | [PG #5200](https://www.gutenberg.org/ebooks/5200) · 발췌 3장 | [Payhip $3.99 ↗](https://payhip.com/b/7kM1Q) |
-| 6 | Selected Short Stories: The Lady with the Dog | 체호프 단편선 | Anton Chekhov | 1899 | [PG #13415](https://www.gutenberg.org/ebooks/13415) · 발췌 3장 | [Payhip $3.99 ↗](https://payhip.com/b/X9U0e) |
-| 7 | The Death of Ivan Ilyich | 이반 일리치의 죽음 | Leo Tolstoy | 1886 | [PG #79990](https://www.gutenberg.org/ebooks/79990) · 발췌 3장 | [Payhip $3.99 ↗](https://payhip.com/b/SLK6y) |
-| 8 | White Nights | 백야 | Fyodor Dostoevsky | 1848 | [PG #36034](https://www.gutenberg.org/ebooks/36034) · 발췌 3장 | [Payhip $3.99 ↗](https://payhip.com/b/0iz8D) |
-| 9 | Selected Tales: The Happy Prince | 오스카 와일드 단편선 | Oscar Wilde | 1888 | [PG #902](https://www.gutenberg.org/ebooks/902) · 발췌 3장 | [Payhip $2.99 ↗](https://payhip.com/b/u68qH) |
-| 10 | Little Women | 작은 아씨들 | Louisa May Alcott | 1868 | [PG #514](https://www.gutenberg.org/ebooks/514) · 발췌 3장 | — |
-| 11 | Dubliners | 더블린 사람들 | James Joyce | 1914 | [PG #2814](https://www.gutenberg.org/ebooks/2814) · 발췌 3장 | — |
-
-## 고전 명작 만화 (Classic Comics) — 6편
-
-| # | 제목 | 한국어 제목 | 작가 | 연도 | 원문 | 해봄 소장판 |
-|---|---|---|---|---|---|---|
-| 1 | Little Nemo in Slumberland | 리틀 니모 | Winsor McCay | 1905–1914 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Little_Nemo) · 10면 | — |
-| 2 | Dreams of the Rarebit Fiend | 위식완자의 꿈 | Winsor McCay | 1904–1913 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Little_Nemo) · 8면 | — |
-| 3 | Krazy Kat | 크레이지 캣 | George Herriman | 1913–1928 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Krazy_Kat) · 8면 | — |
-| 4 | The Yellow Kid | 옐로 키드 | Richard F. Outcault | 1895–1898 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Yellow_Kid) · 8면 | — |
-| 5 | The Upside-Downs of Little Lady Lovekins and Old Man Muffaroo | 거꾸로 만화 — 업사이드 다운 | Gustave Verbeek | 1903–1905 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Gustave_Verbeek) · 7면 | — |
-| 6 | Max und Moritz | 막스와 모리츠 | Wilhelm Busch | 1865 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Max_und_Moritz) · 8면 | — |
+- 제외된 스캐폴드: `vol010-kim-yujeong` (14쪽 · `원문 삽입 위치 (story-01)` 빈 스캐폴드)
+- 모든 PDF는 표지·본문·메타데이터에서 구 브랜드(`웹툴마켓`·`머니아카이브랩`·`MoneyArchiveLab`·`꿀팁노트`)와 `$0.00` 표기를 제거하고, 메타데이터 저자를 원작 작가로, creator를 `해봄 (Haebom)`으로 정리했다.

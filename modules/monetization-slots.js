@@ -17,8 +17,8 @@
  *   · 다국어: window.HaebomI18n 이 있으면 한국어(기본)는 config 원문, 다른 언어는 번역 팩 사용
  *
  * 지금 상태(2026-12-31): AdSense·AdFit·애드포스트 모두 enabled:false · approved:false
- * → 실제 광고 코드는 0건(허위 광고 없음). 대신 자체하우스 배너(해봄 소장용 완결판 등)와
- *   "광고 슬롯 준비 완료 · 승인 후 자동 활성" 표기만 나간다.
+ * → 실제 광고 코드는 0건(허위 광고 없음). 대신 자체하우스 안내 배너와
+ *   "광고 슬롯 준비 완료 · 승인 후 자동 활성" 표기만 나간다. (v2.1: 외부 판매처 링크 없음)
  *   승인 후에는 config 의 해당 provider 를 enabled:true, approved:true, client/unit 채우면
  *   그 즉시 같은 슬롯 자리에 진짜 광고 유닛이 붙는다.
  */
@@ -103,23 +103,8 @@
     return out;
   }
 
-  /** 이 슬롯에 넣을 자체하우스 배너 한 건(결정론적 순환). 작품 소장판이 있으면 우선. */
+  /** 이 슬롯에 넣을 자체하우스 배너 한 건(결정론적 순환). v2.1: 외부 판매처 링크 없음(도서관 내부 안내만). */
   function houseAdFor(index, work) {
-    if (work && work.edition && work.edition.url) {
-      var label = work.edition.label || "해봄 소장용 완결판";
-      var price = work.edition.price || "";
-      return {
-        id: "edition-" + work.id,
-        badge: L("ad.edition_badge", "해봄 소장용 완결판"),
-        title: L("ad.edition_title", work.title + " — " + label + " " + price, { title: work.title, label: label, price: price }),
-        body: L("ad.edition_body",
-          "무료 발췌 너머 완역·해설·아트표지 PDF를 " + (work.edition.store || "해봄 판매처") + "에서 바로 소장하세요. 구매 수익도 같은 기부 운용에 들어갑니다.",
-          { store: work.edition.store || "해봄 판매처" }),
-        cta: L("ad.edition_cta", price + " 소장하기", { price: price }),
-        url: work.edition.url,
-        hub: work.edition.hub || ""
-      };
-    }
     var list = houseList();
     if (!list.length) return null;
     var i = Math.abs(parseInt(index, 10) || 0) % list.length;

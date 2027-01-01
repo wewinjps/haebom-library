@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>책을 나누다 — 무료 퍼블릭 도메인 클래식 55편 · 모두의 도서관</title>
-<meta name="description" content="책을 나누다 · 모두의 도서관 — 저작권료 0원 퍼블릭 도메인 명작 55편(판타지·추리·SF·고딕·모험·고전문학·고전 만화). 단편 상시 무료 전체 공개 · 장편 1편(1장) 무료 · 2편(2장~) 부분 유료 예정(기부 연계). 매일 바뀌는 장르별 오늘의 대표작, 하트와 한 줄 서평.">
+<title>책을 나누다 · 모두의 도서관 — 한국어 완역 고전 56권 무료 PDF · 오디오북</title>
+<meta name="description" content="책을 나누다 · 모두의 도서관 — 책으로 세상을 잇는 사회적 가치 플랫폼. 한국어 완역 고전 49권 PDF 무료 열람·저장과 실제 성우 MP3 오디오북 완역해설 7종(140트랙)을 무료로 읽고 듣습니다. 회원가입 0건 · 결제 0원.">
 <meta name="theme-color" content="#0b2a21">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="책을 나누다">
-<meta property="og:title" content="책을 나누다 — 무료 퍼블릭 도메인 클래식 55편">
-<meta property="og:description" content="판타지·추리·SF·고딕·모험·고전문학·고전 만화 55편. 단편은 상시 무료 전체 공개, 장편은 1편(1장) 무료 · 2편(2장~) 부분 유료 예정(기부 연계). 매일 바뀌는 장르별 대표작. 모두의 도서관.">
+<meta property="og:title" content="책을 나누다 · 모두의 도서관 — 한국어 완역 고전 56권 무료 PDF · 오디오북">
+<meta property="og:description" content="책으로 세상을 잇는 사회적 가치 플랫폼. 한국어 완역 고전 49권 PDF 무료 열람·저장, 실제 성우 MP3 오디오북 완역해설 7종 140트랙. 회원가입 0건 · 결제 0원.">
 <meta property="og:url" content="https://wewinjps.github.io/haebom-library/">
 <meta property="og:image" content="https://wewinjps.github.io/haebom-library/assets/brand/og-cover.jpg">
 <meta property="og:image:width" content="1200">
@@ -17,6 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://wewinjps.github.io/haebom-library/">
 <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
+<link rel="preload" as="image" href="assets/hero/library-hero.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro/doors.jpg">
 <link rel="stylesheet" href="assets/css/app.css">
 </head>
@@ -26,15 +27,13 @@
 <header class="topbar">
   <div class="wrap topbar__inner">
     <a class="brand" id="brand-link" href="#/" aria-label="책을 나누다 — 홈">
-      <img class="brand__logo" src="assets/brand/logo-share.svg" alt="" width="46" height="38">
+      <img class="brand__logo" src="assets/brand/logo-share.svg" alt="" width="38" height="32">
       <span class="brand__text">
         <span class="brand__name" data-i18n="brand.name">책을 나누다</span>
         <span class="brand__sub" data-i18n="brand.tagline">모두의 도서관</span>
       </span>
     </a>
     <div class="topbar__right">
-      <span class="chip chip--free"><span class="dot"></span><span data-i18n="top.chip_free">단편 상시 무료 · 장편 1편 무료</span></span>
-      <span class="chip chip--date" id="top-date" data-i18n-title="top.date_title" title="한국시간(KST) 오늘 날짜 · 매일 자정 대표작 자동 교체">2026-12-31 (KST)</span>
       <button type="button" class="icon-btn" id="intro-replay" data-testid="intro-replay" data-i18n-title="top.replay" data-i18n-aria="top.replay" title="오프닝 다시 보기" aria-label="오프닝 다시 보기"><span aria-hidden="true">🚪</span></button>
       <select id="lang-select" class="lang-select" data-testid="lang-select" data-i18n-aria="top.lang_label" data-i18n-title="top.lang_label" aria-label="언어 선택" title="언어 선택">
         <option value="ko">한국어</option>
@@ -54,23 +53,23 @@
 </header>
 <div class="lang-hint" id="lang-hint" role="status" hidden></div>
 
-<main id="view" class="wrap" tabindex="-1">
+<main id="view" tabindex="-1">
   <noscript>
-    <p style="padding:40px 0;color:#f7f1e3">이 서재는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 허용해 주세요.</p>
+    <p style="padding:40px 20px;color:#f7f1e3">이 서재는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 허용해 주세요.</p>
   </noscript>
 </main>
 
 <footer class="site-footer">
   <div class="wrap">
-    <p data-i18n-html="footer.line1"><b>책을 나누다 v2.0</b> · 저작권료 0원 퍼블릭 도메인만 수록 · 결제 0원 · 회원가입 0건</p>
-    <p data-i18n="footer.line2">원문: Project Gutenberg 공개 정본(퍼블릭 도메인) · 고전 만화: 1930년 이전 미국 발행 퍼블릭 도메인, Wikimedia Commons 공식 썸네일 링크(원본 복제 저장 없음) · 아트표지: 해봄 English Master Edition</p>
+    <p data-i18n-html="footer.line1"><b>책을 나누다 v2.1</b> · 한국어 완역 고전 56권 · 결제 0원 · 회원가입 0건</p>
+    <p data-i18n="footer.line2">원문: Project Gutenberg·Wikisource 공개 정본(퍼블릭 도메인) · 출판: 해봄 (Haebom) · 오디오북: 실제 성우 MP3 140트랙</p>
     <p id="footer-funding">운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 전액 기부 예정</p>
     <p id="footer-legal">※ 일반 법인(주식회사) 매출 기부 방식이므로 이용자의 연말정산 기부금 소득·세액공제는 적용되지 않습니다.</p>
     <p id="footer-status"></p>
   </div>
 </footer>
 
-<script src="modules/daily-featured.js"></script>
+<script src="modules/audiobook-player.js"></script>
 <script src="modules/monetization-slots.js"></script>
 <script src="modules/haebom-community.js"></script>
 <script src="assets/js/i18n.js"></script>
