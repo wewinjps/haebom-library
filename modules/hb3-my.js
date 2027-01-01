@@ -168,6 +168,9 @@
         '<p><a class="btn btn--gold btn--sm" href="#/account" data-testid="membership-goto-login">👤 로그인 / 회원가입</a></p>' +
       '</div>';
     }
+    if (!M.me) {
+      return '<div class="hb3-card hb3-card--pad" data-testid="mylib-membership-loading"><p class="hb3-muted">내 소속 정보를 불러오는 중…</p></div>';
+    }
     var me = M.me;
     var u = V3.user() || {};
     var origin = (me && me.origin) || { type: u.origin_type, library_id: u.origin_library_id };
@@ -225,10 +228,16 @@
   function refreshMe(then) {
     if (!V3.isLoggedIn()) { M.me = null; if (then) then(); return; }
     var tok = V3.token();
+    var prev = M.me ? JSON.stringify(M.me) : null;
     V3.me().then(function (res) {
       if (V3.token() !== tok) return; // 그 사이 로그아웃됐으면 무시
-      if (res && res.ok) M.me = res; else if (res && res._status === 401) M.me = null;
-      if (then) then();
+      var next;
+      if (res && res.ok) next = res;
+      else if (res && res._status === 401) next = null;
+      else next = { user: V3.user(), memberships: [], origin: {}, recovery_code_set: null, stats: null, _fallback: true };
+      // 내용이 그대로면 다시 그리지 않는다(입력 중인 QR 코드가 지워지지 않게)
+      if (JSON.stringify(next) !== prev) { M.me = next; if (then) then(); }
+      else if (M.me === null && next !== null) { M.me = next; if (then) then(); }
     });
   }
 
@@ -315,7 +324,7 @@
   V3.on("session", function () { if (isMyLibRoute()) scheduleRender(30); });
 
   V3.registerPage("my-library", function (route) {
-    M.tab = "favorites"; M.linkErr = null; M.linkMsg = null; M.linking = false;
+    M.tab = "favorites"; M.linkErr = null; M.linkMsg = null; M.linking = false; M.me = null;
     if (route && route.tab) M.tab = route.tab;
     render();
     if (V3.isLoggedIn()) {

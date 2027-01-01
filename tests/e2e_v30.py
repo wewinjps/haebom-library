@@ -422,8 +422,8 @@ def phase_v3_desktop(browser):
 
         # ── 6) 내 소속/QR 연결 (link-qr) ──
         page.click("[data-testid=mylib-tab-membership]")
-        page.wait_for_selector("[data-testid=mylib-membership]", timeout=10000)
-        page.wait_for_timeout(800)
+        page.wait_for_selector("[data-testid=mylib-membership]", timeout=15000)
+        page.wait_for_timeout(300)
         page.click("[data-testid=qr-quick-desk]")
         page.click("[data-testid=qr-link-btn]")
         page.wait_for_selector("[data-testid=qr-link-result]", timeout=15000)
@@ -629,7 +629,7 @@ def phase_v3_desktop(browser):
                 if st_l == 200:
                     api_call("DELETE", "/auth/account", {"password": PW1}, token=lg.get("session", {}).get("token"))
             state["cleanup_api"] = st_c
-            print("cleanup temp account", USER, st_c, flush=True)
+            print("cleanup temp account", USER, "first=", st_c, flush=True)
         ctx.close()
     return state
 
