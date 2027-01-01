@@ -1,4 +1,4 @@
-/* 책을 나누다 · 모두의 도서관 — app.js (v2.3.1 · 2027-01-01)
+/* 책을 나누다 · 모두의 도서관 — app.js (v2.3.2 · 2027-01-01)
  * 한국어 완역 고전 49권(페이지형 읽기 전용 리더) + 실제 성우 MP3 오디오북 완역해설 7종(140트랙)
  * 해시 라우트: #/ (홈) · #/g/<genre> · #/book/<id>
  * 전역 모듈: HaebomAudio(modules/audiobook-player.js) · HaebomReader(modules/book-reader.js)
@@ -7,6 +7,9 @@
  * v2.3: 리더 책갈피(hb23.bookmarks.v1) — 홈 '🔖 내 책갈피' 바로가기 코너 · 도서 카드 🔖 N 배지
  * v2.3.1: 황금빛 문 오프닝 무조건 기본 재생 — 홈 진입(#/, ?v=…, 빈 hash)이면 OS 모션 설정과 무관하게 항상 1회 재생
  *         (#/book/<id> 직접 진입만 오프닝 없이 리더로 직행 · 내 책갈피 카드 클릭은 HaebomReader.open 직행으로 그대로 유지)
+ * v2.3.2: 오프닝을 6건의 fetchJSON(site/i18n/monet/comm/catalog) 대기 없이 DOM 준비 즉시 시작한다.
+ *         데이터 로딩·홈 렌더링은 문이 열리는 10초 동안 병렬로 끝나고, i18n 도착 시 타이틀만 갱신.
+ *         부트 커튼(#intro-boot-curtain)·html.intro-booting은 intro.js 첫 프레임 후 해제.
  * 브랜드 표기·기본 언어는 config/site.json 한 곳에서 바꾼다.
  */
 (function () {
@@ -23,6 +26,14 @@
   var LS_LANG = "hb2.lang";
   var I18n = window.HaebomI18n;
   var bmCountsCache = null;
+
+  // v2.3.2 — 부트 커튼(#intro-boot-curtain)과 html.intro-booting(헤더/메인/푸터 숨김) 해제
+  function dropBootCurtain() {
+    try { document.documentElement.classList.remove("intro-booting"); } catch (e) {}
+    var c = document.getElementById("intro-boot-curtain");
+    if (c && c.parentNode) c.parentNode.removeChild(c);
+  }
+  function isDirectBookHash() { return /^#\/book\/[^/]+/.test(location.hash); }
 
   // ───────────────────────── helpers ─────────────────────────
   function esc(s) {
@@ -67,6 +78,12 @@
   function boot() {
     var savedLang = null;
     try { savedLang = localStorage.getItem(LS_LANG); } catch (e) {}
+    // v2.3.2: 오프닝은 site/i18n/monet/comm/catalog 6건의 fetchJSON을 기다리지 않고
+    //         DOM 준비 즉시 시작한다. 데이터 로딩·홈 렌더링은 문 연출 10초 동안 병렬로 끝난다.
+    var directBook = isDirectBookHash();
+    if (window.HaebomIntro && !directBook) {
+      window.HaebomIntro.autoPlay({ duration_ms: 10000, door_open_deg: 82 });
+    }
     fetchJSON("config/site.json").then(function (site) {
       S.site = site;
       S.defaultLang = site.default_lang || "ko";
@@ -96,9 +113,18 @@
         HaebomCommunity.detect().then(footerStatus);
         // v2.3.1: 최상위 홈 진입이면 항상 autoPlay 1회(스토리지 스킵 없음).
         //         #/book/<id> 직접 진입만 오프닝 없이 리더로 직행(v2.3 동작 보존).
-        if (window.HaebomIntro && shouldAutoPlayIntro()) window.HaebomIntro.autoPlay(introOpts());
+        // v2.3.2: 홈 진입은 boot() 첫머리에서 이미 즉시 시작했다. i18n 사전이 도착하면 타이틀 텍스트만 갱신하고,
+        //         직접 도서 진입(#/book/<id>)만 카탈로그 확인 후 예외 처리한다.
+        if (window.HaebomIntro && window.HaebomIntro.setTexts) window.HaebomIntro.setTexts(introOpts());
+        if (directBook) {
+          if (window.HaebomIntro && shouldAutoPlayIntro()) window.HaebomIntro.autoPlay(introOpts());
+          else dropBootCurtain();
+        } else if (!window.HaebomIntro) {
+          dropBootCurtain();
+        }
       });
     }).catch(function (err) {
+      dropBootCurtain();
       VIEW.innerHTML = '<div class="wrap" style="padding:48px 0;color:#f7f1e3"><h1 style="font-family:Georgia,serif">서재를 불러오지 못했습니다</h1>' +
         '<p style="color:#c2b9a2">' + esc(err && err.message) + '</p><p><a href="./">다시 시도</a></p></div>';
     });

@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>책을 나누다 · 모두의 도서관 — 한국어 완역 고전 56권 무료 열람 · 오디오북</title>
 <meta name="description" content="책을 나누다 · 모두의 도서관 — 책으로 세상을 잇는 사회적 가치 플랫폼. 한국어 완역 고전 49권을 페이지형 읽기 전용 뷰어로 무료 열람하고, 실제 성우 MP3 오디오북 완역해설 7종(140트랙)을 무료로 듣습니다. 회원가입 0건 · 결제 0원.">
-<meta name="theme-color" content="#0b2a21">
+<meta name="theme-color" content="#140d07">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="책을 나누다">
 <meta property="og:title" content="책을 나누다 · 모두의 도서관 — 한국어 완역 고전 56권 무료 열람 · 오디오북">
@@ -23,9 +24,42 @@
 <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
 <link rel="preload" as="image" href="assets/hero/library-hero.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro/doors.jpg">
-<link rel="stylesheet" href="assets/css/app.css?v=231">
+<style>
+  /* v2.3.2: 첫 페인트부터 딥그린 0% — CSS/JS 로드 전에도 월넛(#140d07) + 닫힌 문 커튼이 헤더·메인·푸터 전체를 100% 덮는다 */
+  html, body { background: #140d07; }
+  #intro-boot-curtain { position: fixed; inset: 0; z-index: 9998; pointer-events: none;
+    background: #140d07 url(assets/intro/doors.jpg) center / cover no-repeat;
+    transition: opacity .28s ease; }
+  html.is-direct-book #intro-boot-curtain { display: none !important; }
+  /* 오프닝 문이 뜨기 전 헤더/푸터/본문 텍스트가 단 1프레임도 보이지 않게 */
+  html.intro-booting header.topbar,
+  html.intro-booting main#view,
+  html.intro-booting footer.site-footer { visibility: hidden; }
+</style>
+<script>
+  (function () {
+    var h = document.documentElement;
+    if (/^#\/book\/[^/]+/.test(location.hash)) h.classList.add('is-direct-book');
+    else h.classList.add('intro-booting');
+  })();
+</script>
+<script>
+  /* v2.3.2 안전장치: intro.js가 3초 안에 뜨지 못하면 커튼과 숨김을 걷어 홈이 막히지 않게 한다 */
+  setTimeout(function () {
+    var i = document.getElementById('intro');
+    if (i && !i.hidden && i.getAttribute('data-state') === 'playing') return;
+    document.documentElement.classList.remove('intro-booting');
+    var c = document.getElementById('intro-boot-curtain');
+    if (!c) return;
+    c.style.opacity = '0';
+    setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 300);
+  }, 3000);
+</script>
+<noscript><style>#intro-boot-curtain{display:none !important}html.intro-booting header.topbar,html.intro-booting main#view,html.intro-booting footer.site-footer{visibility:visible !important}</style></noscript>
+<link rel="stylesheet" href="assets/css/app.css?v=232">
 </head>
 <body>
+<div id="intro-boot-curtain" aria-hidden="true"></div>
 <a class="skip-link" href="#view" data-i18n="skip.link">본문으로 건너뛰기</a>
 
 <header class="topbar">
@@ -65,7 +99,7 @@
 
 <footer class="site-footer">
   <div class="wrap">
-    <p data-i18n-html="footer.line1"><b>책을 나누다 v2.3.1</b> · 한국어 완역 고전 56권 · 결제 0원 · 회원가입 0건</p>
+    <p data-i18n-html="footer.line1"><b>책을 나누다 v2.3.2</b> · 한국어 완역 고전 56권 · 결제 0원 · 회원가입 0건</p>
     <p data-i18n="footer.line2">원문: Project Gutenberg·Wikisource 공개 정본(퍼블릭 도메인) · 출판: 해봄 (Haebom) · 오디오북: 실제 성우 MP3 140트랙</p>
     <p id="footer-funding">운용: 광고 수익 · 차후 소액 이용료는 ㈜선행 연계 전액 기부 예정</p>
     <p id="footer-legal">※ 일반 법인(주식회사) 매출 기부 방식이므로 이용자의 연말정산 기부금 소득·세액공제는 적용되지 않습니다.</p>
@@ -77,9 +111,9 @@
 <script src="modules/monetization-slots.js"></script>
 <script src="modules/haebom-community.js"></script>
 <script src="assets/js/i18n.js"></script>
-<script src="assets/js/intro.js?v=231"></script>
+<script src="assets/js/intro.js?v=232"></script>
 <script src="modules/book-reader.js?v=23"></script>
 <script src="modules/content-guard.js"></script>
-<script src="assets/js/app.js?v=231"></script>
+<script src="assets/js/app.js?v=232"></script>
 </body>
 </html>

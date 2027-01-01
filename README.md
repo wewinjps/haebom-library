@@ -1,4 +1,4 @@
-# 책을 나누다 · 모두의 도서관 (v2.3.1)
+# 책을 나누다 · 모두의 도서관 (v2.3.2)
 
 > **책으로 세상을 잇는 사회적 가치 플랫폼**
 > https://wewinjps.github.io/haebom-library/
@@ -7,6 +7,7 @@
 회원가입·결제 없이 무료로 읽고 듣는 정적 도서관입니다. (고유 도서 **56권**)
 
 - 첫 화면: **매 접속(페이지 로드/새로고침)마다 10.0초 황금빛 문 오프닝** — 0~7.0s 문이 열리며 중앙 버퍼링 바 0→100% · 7.0~9.2s 황금빛 광선·금가루 클라이맥스 · 9.2~10.0s 황금빛이 걷히며 홈 최상단으로 전환 → 도서관 내부 사진형 히어로(`책을 나누다` / `모두의 도서관` / 슬로건). **v2.3.1: OS/브라우저의 '애니메이션 줄이기'(prefers-reduced-motion: reduce) 설정과 무관하게 홈 진입이면 항상 재생**(우측 × · Esc 건너뛰기 유지 · `#/book/<id>` 직접 진입과 `내 책갈피` 카드 클릭만 오프닝 없이 직행)
+- **v2.3.2 (첫 페인트 딥그린 0%)**: `<head>` 인라인 스타일로 `html/body` 배경 `#140d07`(월넛) + `#intro-boot-curtain`(닫힌 문 `doors.jpg` 커튼, `z-index:9998`)이 CSS/JS 로드 전 첫 프레임부터 헤더·메인·푸터 전체를 덮고, `html.intro-booting`으로 헤더/푸터/본문 텍스트를 숨긴다. 오프닝은 6건의 fetchJSON 대기 없이 **DOM 준비 즉시 시작**하고 데이터·홈 렌더링은 문 연출 10초 동안 병렬로 끝난다. 인트로 첫 프레임 후 커튼·`intro-booting` 해제(실패 시 3초 안전장치). `#/book/<id>` 직접 진입은 커튼 미표시.
 - 도서 카드: 표지 · 제목 · 원제 · 작가 · 장르 · 쪽수 · **`📖 읽기 전용`(큰 주 버튼) · `🎧 듣기 전용`** — `PDF 저장` 없음
 - 리더(`modules/book-reader.js`): 화면 가득 **1장씩 넘기는 페이지형 e북 리더** — 큰 글자(모바일 19px·데스크톱 20px, A-/A+ 16~26px) · 좌/우 탭·버튼·스와이프·키보드 ←/→ · 하단 `1 / N쪽` 슬라이더 · 목차 시트 · 테마(따뜻한 종이/다크/화이트) · 이어읽기 · 현재 장 TTS
 - **책갈피(v2.3)**: 리더 상단 `🔖` 1탭으로 보던 쪽 저장/해제(금빛 활성 + 토스트) · 리더 `목차 | 책갈피 (N)` 탭 시트에서 `장 제목 · N쪽 · 첫 줄 미리보기` 목록·점프·`×` 삭제 · 홈 히어로 아래 **`🔖 내 책갈피 — 보던 페이지 바로 열기`** 코너(책갈피 1개 이상일 때만) · 도서 카드 금빛 `🔖 N` 배지 · `localStorage["hb23.bookmarks.v1"]`에 `pageIndex · paraIndex · snippet(40자) · chapter · ts` 저장(글자 크기·화면이 바뀌어도 문단 앵커로 위치 복원)
@@ -42,6 +43,7 @@ assets/intro/*                 오프닝 문·복도·서재 원화
 tests/e2e.py                   Playwright E2E — v2.2 회귀(63체크)
 tests/e2e_v23_bookmarks.py     Playwright E2E — v2.3 책갈피(50체크) + 스크린샷 2장
 tests/e2e_v231_intro.py        Playwright E2E — v2.3.1 오프닝 무조건 기본 재생(reduced-motion 포함 20체크) + 스크린샷 2장
+tests/e2e_v232_boot.py         Playwright E2E — v2.3.2 첫 페인트 딥그린 0%·헤더/푸터 0% 노출(느린 네트워크 1,200ms 지연) + 스크린샷
 ```
 
 ## 호스팅
@@ -68,4 +70,5 @@ tests/e2e_v231_intro.py        Playwright E2E — v2.3.1 오프닝 무조건 기
 python3 tests/e2e.py http://127.0.0.1:8790/ /workspace/work/v2.2/screenshots_local         # v2.2 회귀 E2E
 python3 tests/e2e_v23_bookmarks.py http://127.0.0.1:8790/ /workspace/work/v2.3/screenshots_local   # v2.3 책갈피 E2E
 python3 tests/e2e_v231_intro.py http://127.0.0.1:8790/ /workspace/work/v2.3.1/local   # v2.3.1 오프닝 기본 재생 E2E
+python3 tests/e2e_v232_boot.py http://127.0.0.1:8790/ /workspace/work/v2.3.2/local   # v2.3.2 첫 페인트 딥그린 0% E2E
 ```

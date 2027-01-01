@@ -1,4 +1,4 @@
-# 모듈 · 설정 문서 (v2.3.1)
+# 모듈 · 설정 문서 (v2.3.2)
 
 ## config/site.json
 | 키 | 값 | 설명 |
@@ -75,15 +75,17 @@
 - `blur` / `visibilitychange(hidden)` → 즉시 가림막, `focus` / 복귀 시 해제.
 - 인쇄 차단: `assets/css/app.css`의 `@media print`.
 
-## assets/js/intro.js — `HaebomIntro` (v2.3.1 · 10.0초)
+## assets/js/intro.js — `HaebomIntro` (v2.3.2 · 10.0초)
 | 메서드 | 설명 |
 | --- | --- |
 | `autoPlay({brand, tagline, duration_ms, door_open_deg})` | 페이지 로드마다 항상 재생 — **v2.3.1: `prefers-reduced-motion: reduce`여도 정지 화면으로 건너뛰지 않고 항상 10.0초 재생**(app.js가 홈 진입일 때만 호출 · `#/book/<id>` 직접 진입 제외) |
+| `setTexts(opts)` | v2.3.2 — i18n 도착 후 오프닝 타이틀 텍스트만 갱신 |
 | `play(opts)` · `dismiss()` | 다시 보기(🚪) · 건너뛰기 |
 | `debug()` | `{state, ms, p, open, burst, fade, duration, active}` |
 
 - 타임라인: `0~7.0s` 문 열림 + 버퍼링 0→100% · `7.0~9.2s` 황금빛 클라이맥스(`--burst`) · `9.2~10.0s` 페이드 → `scrollTo(0,0)` 후 홈.
 - `data-start` / `data-end`(performance.now) 로 실측 시간 확인.
+- v2.3.2: `index.html` 인라인 `#intro-boot-curtain`(z-index 9998 · `.intro`는 9999) + `html.intro-booting`(헤더/메인/푸터 visibility:hidden)을 인트로 첫 프레임(더블 rAF) 후 `releaseBoot()`가 해제. `index.html` 3초 안전장치·`app.js` `dropBootCurtain()`이 예외 시에도 커튼을 걷는다.
 
 ## modules/audiobook-player.js — `HaebomAudio`
 | 메서드 | 설명 |

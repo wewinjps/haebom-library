@@ -1,5 +1,5 @@
 /*!
- * 책을 나누다 — intro.js  (v2.3.1 · 2027-01-01)
+ * 책을 나누다 — intro.js  (v2.3.2 · 2027-01-01)
  * ─────────────────────────────────────────────────────────────
  * 황금빛 도서관 문 오프닝 — 매 접속(최상위 진입/새로고침)마다 항상 10.0초 재생
  *   0.0 ~ 7.0s   닫힌 문 중앙 틈새에서 황금빛이 번지며 양문이 천천히 열림
@@ -15,6 +15,9 @@
  *   v2.3.1: OS/브라우저의 '애니메이션 줄이기'(prefers-reduced-motion: reduce) 설정과
  *           무관하게 최상위 홈 진입 시 항상 10.0초 황금빛 문 연출을 재생한다(사용자 지시).
  *           우측 × 건너뛰기 · Esc 접근성 수단은 그대로 유지.
+ *   v2.3.2: 부트 커튼(#intro-boot-curtain) + html.intro-booting을 인트로 첫 프레임이
+ *           그려진 직후 해제해, 첫 페인트부터 0ms까지 딥그린·헤더/푸터 노출이 단 1프레임도 없게 한다.
+ *           setTexts(opts)로 늦게 도착한 i18n 브랜드/태그라인을 오프닝 타이틀에 반영한다.
  */
 (function (root) {
   "use strict";
@@ -189,6 +192,12 @@
   }
 
   function setVar(k, v) { el.style.setProperty(k, v); }
+  /** v2.3.2 — 부트 커튼과 html.intro-booting(헤더/메인/푸터 숨김) 해제 */
+  function releaseBoot() {
+    try { document.documentElement.classList.remove("intro-booting"); } catch (e) {}
+    var c = document.getElementById("intro-boot-curtain");
+    if (c && c.parentNode) c.parentNode.removeChild(c);
+  }
   function lockScroll(on) {
     try { document.documentElement.classList.toggle("intro-lock", !!on); } catch (e) {}
   }
@@ -232,6 +241,8 @@
     try { el.dataset.start = String(performance.now()); el.dataset.end = ""; } catch (e) {}
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(frame);
+    // v2.3.2: 인트로 첫 프레임이 그려진 뒤 부트 커튼·intro-booting 해제(그전엔 커튼이 전체를 덮고 있음)
+    requestAnimationFrame(function () { requestAnimationFrame(releaseBoot); });
   }
 
   function frame(ts) {
@@ -282,6 +293,7 @@
     cancelAnimationFrame(raf);
     if (dust) dust.stop();
     lockScroll(false);
+    releaseBoot();
     if (el) {
       el.classList.add("intro--hidden");
       el.setAttribute("data-state", "done");
@@ -296,6 +308,7 @@
     cancelAnimationFrame(raf);
     if (dust) dust.stop();
     lockScroll(false);
+    releaseBoot();
     if (el) {
       el.style.setProperty("--fade", "0");
       el.setAttribute("data-state", "done");
@@ -332,6 +345,12 @@
     return true;
   }
 
+  /** v2.3.2 — 오프닝이 먼저 뜨고 i18n 사전이 늦게 도착하면 타이틀 텍스트만 갱신 */
+  function setTexts(opts) {
+    if (!el) return;
+    fillTexts(opts);
+  }
+
   function isActive() { return active; }
 
   // 테스트·검증용 읽기 전용 훅
@@ -353,12 +372,13 @@
   }
 
   root.HaebomIntro = {
-    version: "2.3.1",
+    version: "2.3.2",
     DURATION: DUR,
     KEY: SS_KEY,
     autoPlay: autoPlay,
     play: play,
     dismiss: dismiss,
+    setTexts: setTexts,
     isActive: isActive,
     seen: seen,
     markSeen: markSeen,

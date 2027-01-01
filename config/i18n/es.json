@@ -118,7 +118,7 @@
  "donate.ready": "próximamente",
  "footer.community_local": "Backend comunitario: conexión con servidor compartido preparada (sin desplegar/en revisión) — funcionando en modo de prueba en este dispositivo",
  "footer.community_shared": "Backend comunitario: servidor compartido conectado (donjul-api)",
- "footer.line1": "<b>{brand} v2.3.1</b> · {n} clásicos en coreano · sin pagos · sin registro",
+ "footer.line1": "<b>{brand} v2.3.2</b> · {n} clásicos en coreano · sin pagos · sin registro",
  "footer.line2": "Texto: ediciones de dominio público de Project Gutenberg y Wikisource · Editorial: Haebom · Audiolibros: 140 pistas MP3 con voz real",
  "footer.site_id": " · site_id={id}",
  "fund.aria": "Hucha de libros y donaciones de Libros Compartidos",
