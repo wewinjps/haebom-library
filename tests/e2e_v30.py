@@ -320,6 +320,7 @@ def phase_v3_desktop(browser):
         sub = page.inner_text("[data-testid=mylib-sub]")
         fav_tab = page.inner_text("[data-testid=mylib-tab-favorites]")
         bm_tab = page.inner_text("[data-testid=mylib-tab-bookmarks]")
+        page.wait_for_timeout(1800)  # 토스트가 사라진 뒤 스크린샷
         page.screenshot(path=os.path.join(OUT, "v30_my_library.png"))
         check("v30_after_signup_auto_merge_local_bookmark_and_favorite",
               "@" + USER in sub and "(1)" in fav_tab and "(1)" in bm_tab and page.locator("[data-testid=myfav-card-vol002-poe]").count() == 1,
