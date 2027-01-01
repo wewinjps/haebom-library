@@ -236,6 +236,7 @@
       else if (res && res._status === 401) next = null;
       else next = { user: V3.user(), memberships: [], origin: {}, recovery_code_set: null, stats: null, _fallback: true };
       // 내용이 그대로면 다시 그리지 않는다(입력 중인 QR 코드가 지워지지 않게)
+      if (M.me && JSON.stringify(next) === JSON.stringify(M.me)) return;
       if (JSON.stringify(next) !== prev) { M.me = next; if (then) then(); }
       else if (M.me === null && next !== null) { M.me = next; if (then) then(); }
     });
