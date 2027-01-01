@@ -236,7 +236,9 @@
 
   function frame(ts) {
     if (!active || mode !== "play") return;
-    if (!startTs) startTs = ts;
+    // v2.3.1: 실측 시작 시각(data-start)을 같은 rAF 프레임 시각 기준으로 기록해
+    //          data-end - data-start 가 실제 연출 길이(10.0초)와 일치하게 한다.
+    if (!startTs) { startTs = ts; try { el.dataset.start = String(Math.round(ts * 100) / 100); } catch (e) {} }
     var ms = ts - startTs;
     if (ms < 0) ms = 0;
     var prog = clamp01(ms / T_OPEN);              // 0..7s 문 열림·버퍼링 0→100%
