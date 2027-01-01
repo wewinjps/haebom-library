@@ -23,7 +23,8 @@
 (function (root) {
   "use strict";
 
-  var LS_SESSION = "hb3.session.v1";
+  var LS_SESSION = "hb3.session.v1";      // 자동 로그인 유지(remember=ON) — localStorage
+  var SS_SESSION = "hb3.session.v1";      // 자동 로그인 해제(remember=OFF) — sessionStorage(탭·브라우저 닫으면 소멸)
   var LS_FAV = "hb3.favorites.v1";
   var LS_LIB = "hb3.library.v1";
   var LS_BM = "hb23.bookmarks.v1";
@@ -58,6 +59,9 @@
   function lsGet(k, fb) { try { var v = localStorage.getItem(k); return v == null ? fb : JSON.parse(v); } catch (e) { return fb; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function ssGet(k, fb) { try { var v = sessionStorage.getItem(k); return v == null ? fb : JSON.parse(v); } catch (e) { return fb; } }
+  function ssSet(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function ssDel(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
 
   // ───────────────────────── config ─────────────────────────
   function ready() {
@@ -176,8 +180,9 @@
     var headers = { "Accept": "application/json" };
     if (body !== undefined && body !== null) headers["Content-Type"] = "application/json";
     var s = session();
-    var isAuth = !!(s && s.token && !opts.anon);
-    if (isAuth) headers["Authorization"] = "Bearer " + s.token;
+    var tok = opts.auth_token || (s && s.token) || "";
+    var isAuth = !!tok && !opts.anon;
+    if (isAuth) headers["Authorization"] = "Bearer " + tok;
     var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
     var entry = { ctrl: ctrl };
     if (isAuth && ctrl) ACTIVE_AUTH.push(entry);
@@ -212,28 +217,47 @@
   }
 
   // ───────────────────────── auth / session ─────────────────────────
-  function session() {
-    var s = lsGet(LS_SESSION, null);
-    if (!s || !s.token) return null;
+  // v3.0.3: 저장소에는 서버 발급 세션 토큰과 최소 표시 정보(아이디·역할)만 — 비밀번호·이메일 저장 0건.
+  function readSession() {
+    var a = lsGet(LS_SESSION, null);
+    var b = ssGet(SS_SESSION, null);
+    var s = (a && a.token) ? a : ((b && b.token) ? b : null);
+    if (!s) { if (a) lsDel(LS_SESSION); if (b) ssDel(SS_SESSION); return null; }
     if (s.expires_at) {
       var t = Date.parse(s.expires_at);
-      if (!isNaN(t) && t < Date.now()) { lsDel(LS_SESSION); return null; }
+      if (!isNaN(t) && t < Date.now()) { lsDel(LS_SESSION); ssDel(SS_SESSION); return null; }
     }
     return s;
+  }
+  function session() { return readSession(); }
+  function storageKind() {
+    var a = lsGet(LS_SESSION, null);
+    if (a && a.token) return "local";
+    var b = ssGet(SS_SESSION, null);
+    return (b && b.token) ? "session" : null;
   }
   function token() { var s = session(); return s ? s.token : null; }
   function user() { var s = session(); return s ? (s.user || null) : null; }
   function isLoggedIn() { return !!token(); }
   function isAdmin() { var u = user(); return !!(u && (u.role === "LIBRARY_ADMIN" || u.role === "SUPER_ADMIN")); }
   function isSuper() { var u = user(); return !!(u && u.role === "SUPER_ADMIN"); }
-  function setSession(res) {
+  function slimUser(u) {
+    if (!u || typeof u !== "object") return null;
+    return { id: u.id || null, username: u.username || null, role: u.role || "MEMBER",
+             origin_type: u.origin_type || null, origin_library_id: u.origin_library_id || null };
+  }
+  function setSession(res, remember) {
     if (!res || !res.session || !res.session.token) return;
-    lsSet(LS_SESSION, { token: res.session.token, expires_at: res.session.expires_at || null, user: res.user || null });
-    emit("session", res.user || null);
+    var keep = remember !== false;
+    var data = { token: res.session.token, expires_at: res.session.expires_at || null, user: slimUser(res.user), remember: keep };
+    lsDel(LS_SESSION); ssDel(SS_SESSION);
+    if (keep) lsSet(LS_SESSION, data); else ssSet(SS_SESSION, data);
+    emit("session", slimUser(res.user));
   }
   function clearSession(silent) {
     abortAuthRequests();
     lsDel(LS_SESSION);
+    ssDel(SS_SESSION);
     stopSyncEngine();
     emit("session", null);
     if (!silent) emit("library-changed");
@@ -244,19 +268,23 @@
       return api("POST", "/auth/register", data || {}, { anon: true });
     }).then(function (res) {
       if (res && res.ok) {
-        setSession(res);
+        // v3.0.3: 가입 직후 자동 로그인하지 않는다 — 환영 안내 확인 → [로그인하러 가기] → 로그인 탭(아이디 프리필).
+        //   가입 응답의 미사용 세션 토큰은 저장하지 않고 서버에서도 곧바로 폐기한다.
+        var rtok = res.session && res.session.token;
+        if (rtok) { try { api("POST", "/auth/logout", {}, { auth_token: rtok, keepSession: true }); } catch (e) {} }
         emit("recovery-code", res.recovery_code || null);
-        return mergeLocal().then(function () { return res; });
+        return res;
       }
       return res;
     });
   }
-  function login(username, password) {
+  function login(username, password, remember) {
+    var keep = remember !== false;
     return ready().then(function () {
-      return api("POST", "/auth/login", { username: username, password: password }, { anon: true });
+      return api("POST", "/auth/login", { username: username, password: password, remember: keep }, { anon: true });
     }).then(function (res) {
       if (res && res.ok) {
-        setSession(res);
+        setSession(res, keep);
         return mergeLocal().then(function (m) {
           res.merge = (m && m.ok) ? (m.merged || null) : null;
           res.merged = !!(m && m.ok);
@@ -277,7 +305,8 @@
   function recoverWithCode(username, code, newPassword) {
     return api("POST", "/auth/recover-with-code", { username: username, recovery_code: code, new_password: newPassword }, { anon: true }).then(function (res) {
       if (res && res.ok) {
-        if (res.session) setSession(res); else if (res.user) lsSet(LS_SESSION, { token: (res.session && res.session.token) || null, expires_at: (res.session && res.session.expires_at) || null, user: res.user });
+        if (res.session) setSession(res, false);   // 셀프 재설정 직후에는 이 탭에서만 로그인 유지
+        else if (res.user) ssSet(SS_SESSION, { token: null, expires_at: null, user: slimUser(res.user), remember: false });
         emit("recovery-code", res.new_recovery_code || null);
         if (res.session && res.session.token) return mergeLocal().then(function () { return res; });
       }
@@ -745,14 +774,66 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 
+  // ───────────────────────── 가입·비번 규칙 (v3.0.3 — 백엔드 security.py 와 동일) ─────────────────────────
+  var USERNAME_JS_RE = /^[가-힣a-z0-9_.-]{2,30}$/;
+  var PW_WEAK = {};
+  ("password password1 password123 passw0rd 123456 1234567 12345678 123456789 1234567890 " +
+   "qwerty qwerty123 qwertyuiop 111111 11111111 000000 00000000 abcd1234 abc123 abc123456 " +
+   "abcdef asdf1234 asdfgh zxcvbn zxcvbnm admin123 admin1234 iloveyou iloveyou1 letmein1 " +
+   "welcome1 123123 654321 1q2w3e4r q1w2e3r4 a1234567 korea123").split(" ").forEach(function (w) { PW_WEAK[w] = 1; });
+  var PW_SEQ = ["0123456789", "abcdefghijklmnopqrstuvwxyz", "qwertyuiop", "asdfghjkl", "zxcvbnm"];
+
+  function normalizeUsername(raw) {
+    var s = String(raw == null ? "" : raw).trim();
+    try { if (s.normalize) s = s.normalize("NFKC"); } catch (e) {}
+    return s.toLowerCase();
+  }
+  function usernameError(raw) {
+    var u = normalizeUsername(raw);
+    if (!u) return "아이디를 입력해 주세요.";
+    if (!USERNAME_JS_RE.test(u) || !/[가-힣a-z0-9]/.test(u)) return "아이디는 한글·영문·숫자·밑줄(_)·점(.)·하이픈(-) 2~30자로 입력해 주세요. (예: 독서왕303)";
+    return null;
+  }
+  function _obviousPattern(low) {
+    if (low.length >= 4) {
+      var same = true;
+      for (var i = 1; i < low.length; i++) if (low.charAt(i) !== low.charAt(0)) { same = false; break; }
+      if (same) return true;
+    }
+    if (low.length < 6) return false;
+    for (var s = 0; s < PW_SEQ.length; s++) {
+      var seq = PW_SEQ[s];
+      for (var j = 0; j + low.length <= seq.length; j++) {
+        var part = seq.slice(j, j + low.length);
+        if (low === part || low === part.split("").reverse().join("")) return true;
+      }
+    }
+    for (var n = 1; n <= 3; n++) {
+      if (low.length % n !== 0) continue;
+      var piece = low.slice(0, n), rep = "";
+      while (rep.length < low.length) rep += piece;
+      if (rep === low) return true;
+    }
+    return false;
+  }
+  function passwordError(pw, username) {
+    if (typeof pw !== "string" || !pw) return "비밀번호를 입력해 주세요.";
+    if (pw.length < 6 || pw.length > 128) return "비밀번호는 6~128자로 정해 주세요.";
+    var low = pw.toLowerCase();
+    if (username && low === normalizeUsername(username)) return "비밀번호는 아이디와 같을 수 없습니다.";
+    if (PW_WEAK[low] || _obviousPattern(low)) return "너무 짐작하기 쉬운 비밀번호입니다(연속된 숫자·같은 글자 반복 등). 다른 비밀번호를 사용해 주세요.";
+    return null;
+  }
+
   root.HaebomV3 = {
-    version: "3.0.0",
+    version: "3.0.3",
     ready: ready, config: config, api: api,
     register: register, login: login, logout: logout, me: me,
     recoverWithCode: recoverWithCode, requestEmailReset: requestEmailReset,
     resetPassword: resetPassword, deleteAccount: deleteAccount,
     isLoggedIn: isLoggedIn, user: user, token: token, isAdmin: isAdmin, isSuper: isSuper,
-    session: session,
+    session: session, sessionStore: storageKind,
+    rules: { normalizeUsername: normalizeUsername, usernameError: usernameError, passwordError: passwordError },
     favorites: {
       list: favList, has: isFavorite, toggle: toggleFavorite, setLocal: setFavoriteLocal
     },

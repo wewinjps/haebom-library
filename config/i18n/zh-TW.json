@@ -118,7 +118,7 @@
   "donate.ready": "準備中",
   "footer.community_local": "社群後端：共享伺服器聯動已準備（未部署/維護中）— 以本裝置體驗模式運行",
   "footer.community_shared": "社群後端：已連接共享伺服器（donjul-api）",
-  "footer.line1": "<b>{brand} v3.0</b> · 韓語全譯古典 {n} 冊 · 零付費 · 註冊可選",
+  "footer.line1": "<b>{brand} v3.0.3</b> · 韓語全譯古典 {n} 冊 · 零付費 · 註冊可選",
   "footer.line2": "原文：Project Gutenberg · Wikisource 公開正本（公有領域）· 出版：해봄（Haebom）· 有聲書：真人朗讀 MP3 140 音軌",
   "footer.site_id": " · site_id={id}",
   "fund.aria": "分享書籍 圖書·分享募捐箱",

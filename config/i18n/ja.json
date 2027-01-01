@@ -118,7 +118,7 @@
   "donate.ready": "準備中",
   "footer.community_local": "コミュニティバックエンド: 共有サーバー連携準備済み（未配備・点検中）— この端末の体験モードで動作",
   "footer.community_shared": "コミュニティバックエンド: 共有サーバー接続済み（donjul-api）",
-  "footer.line1": "<b>{brand} v3.0</b> · 韓国語完訳古典 {n}冊・支払い0円・会員登録は任意",
+  "footer.line1": "<b>{brand} v3.0.3</b> · 韓国語完訳古典 {n}冊・支払い0円・会員登録は任意",
   "footer.line2": "原典：Project Gutenberg・Wikisource 公開正本（パブリックドメイン）・出版：해봄（Haebom）・オーディオブック：実際のナレーションMP3 140トラック",
   "footer.site_id": " · site_id={id}",
   "fund.aria": "本を分かち合う 図書・分かち合い募金箱",

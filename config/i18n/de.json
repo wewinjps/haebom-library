@@ -118,7 +118,7 @@
   "donate.ready": "in Vorbereitung",
   "footer.community_local": "Community-Backend: Verbindung zum gemeinsamen Server vorbereitet (nicht ausgerollt/Wartung) — Testmodus auf diesem Gerät",
   "footer.community_shared": "Community-Backend: gemeinsamer Server verbunden (donjul-api)",
-  "footer.line1": "<b>{brand} v3.0</b> · {n} Klassiker auf Koreanisch · keine Kosten · Anmeldung optional",
+  "footer.line1": "<b>{brand} v3.0.3</b> · {n} Klassiker auf Koreanisch · keine Kosten · Anmeldung optional",
   "footer.line2": "Text: gemeinfreie Ausgaben von Project Gutenberg · Wikisource · Verlag: Haebom · Hörbücher: 140 echte MP3-Tracks",
   "footer.site_id": " · site_id={id}",
   "fund.aria": "Bücher-teilen-Buch- und Spendenbox",
