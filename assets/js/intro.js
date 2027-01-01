@@ -1,29 +1,29 @@
 /*!
- * 책을 나누다 — intro.js  (v2.0 · 2026-12-31)
+ * 책을 나누다 — intro.js  (v2.2 · 2027-01-01)
  * ─────────────────────────────────────────────────────────────
- * 황금빛 도서관 문 오프닝 (6.5초)
- *   0% ~ 20%   닫힌 문 중앙 틈새에서 황금빛이 강렬해짐
- *   20% ~ 85%  양문이 CSS 3D rotateY 로 아주 천천히 안쪽으로 활짝 열림 (뒤: 황금빛 대도서관)
- *   85% ~ 100% 빛이 퍼지며 서재(본문)로 부드럽게 페이드 인
- *   + 하단 0%→100% 로딩 바 · 우측 상단 건너뛰기 · 같은 세션(sessionStorage) 자동 스킵
- *   + 헤더 🚪 버튼으로 언제든 다시 보기 · prefers-reduced-motion 존중
+ * 황금빛 도서관 문 오프닝 — 매 접속(최상위 진입/새로고침)마다 항상 10.0초 재생
+ *   0.0 ~ 7.0s   닫힌 문 중앙 틈새에서 황금빛이 번지며 양문이 천천히 열림
+ *                중앙 버퍼링 바: "서재의 문을 여는 중 · 0% → 100%"
+ *                타이틀: 책을 나누다 / 모두의 도서관
+ *   7.0 ~ 9.2s   문이 활짝 열리며 화면 전체로 황금빛 광선·금가루가 뿜어져 나오는 클라이맥스
+ *   9.2 ~ 10.0s  황금빛이 부드럽게 걷히며 홈페이지 최상단(히어로)으로 전환 · scrollTo(0,0)
  *
- *   HaebomIntro.autoPlay({brand, tagline, duration, openDeg})   ← 첫 방문(세션) 1회 자동 재생
- *   HaebomIntro.play({brand, tagline})                          ← 강제 재생(다시 보기)
- *   HaebomIntro.dismiss()                                       ← 즉시 닫기(건너뛰기)
- *   HaebomIntro.isActive() / .seen() / .markSeen() / .prefersReduced() / .DURATION / .KEY
- *
- * DOM 본문은 오프닝 뒤에 그대로 깔려 있다(오버레이가 위를 덮는 방식) → SEO·AdSense 감점 0.
+ *   HaebomIntro.autoPlay({brand, tagline, duration_ms})  ← 페이지 로드 시 항상 재생(세션 스킵 없음)
+ *   HaebomIntro.play(opts)                               ← 다시 보기
+ *   HaebomIntro.dismiss()                                ← 즉시 닫기(건너뛰기 ×)
+ *   HaebomIntro.debug()                                  ← 테스트용 상태
+ *   prefers-reduced-motion 은 정지 화면(모션 없음)으로 존중
  */
 (function (root) {
   "use strict";
 
-  var DUR = 6500;
-  var OPEN_MAX = 82;          // 도어가 열리는 최대 각도(deg)
+  var DUR = 10000;
+  var OPEN_MAX = 84;          // 도어가 열리는 최대 각도(deg)
   var SS_KEY = "hb2.intro.seen";
   var el = null, raf = 0, startTs = 0, active = false, mode = "play";
   var lastOpts = {};
   var dust = null;
+  var T_OPEN = 7000, T_BURST = 7000, T_OUT = 9200, T_END = 10000;
 
   function prefersReduced() {
     try { return !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; }
@@ -31,11 +31,6 @@
   function seen() { try { return root.sessionStorage.getItem(SS_KEY) === "1"; } catch (e) { return false; } }
   function markSeen() { try { root.sessionStorage.setItem(SS_KEY, "1"); } catch (e) {} }
 
-  function esc(s) {
-    return String(s == null ? "" : s)
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-  }
   function T(key, fallback) {
     try {
       if (root.HaebomI18n && root.HaebomI18n.has && root.HaebomI18n.has(key)) return root.HaebomI18n.t(key);
@@ -43,7 +38,8 @@
     return fallback;
   }
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-  function easeInOutCubic(u) { return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function easeInOutCubic(u) { u = clamp01(u); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
   function smooth(u) { u = clamp01(u); return u * u * (3 - 2 * u); }
 
   // ───────────────────────── golden dust (Canvas, 경량 60fps) ─────────────────────────
@@ -57,7 +53,7 @@
       c.width = c.height = 32;
       var g = c.getContext("2d");
       var grd = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-      grd.addColorStop(0, "rgba(255,248,222,1)");
+      grd.addColorStop(0, "rgba(255,250,226,1)");
       grd.addColorStop(0.32, "rgba(255,226,150,0.72)");
       grd.addColorStop(1, "rgba(255,200,90,0)");
       g.fillStyle = grd; g.fillRect(0, 0, 32, 32);
@@ -81,16 +77,13 @@
       canvas.style.width = w + "px"; canvas.style.height = h + "px";
     }
     function seed() {
-      var n = w < 700 ? 26 : (w < 1300 ? 46 : 64);
+      var n = w < 700 ? 34 : (w < 1300 ? 56 : 78);
       parts = [];
       for (var i = 0; i < n; i++) parts.push(newPart(true));
       last = 0;
     }
-    function start() {
-      sprite = makeSprite();
-      resize(); seed();
-    }
-    function draw(ts, intensity) {
+    function start() { sprite = makeSprite(); resize(); seed(); }
+    function draw(ts, intensity, burst) {
       if (!sprite || !w) return;
       var dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016;
       last = ts;
@@ -99,14 +92,15 @@
       ctx.globalCompositeOperation = "lighter";
       for (var i = 0; i < parts.length; i++) {
         var p = parts[i];
-        p.y += p.vy * dt;
-        p.x += (p.vx + Math.sin(ts / 1300 + p.ph) * 6) * dt;
-        if (p.y < -24 || p.x < -24 || p.x > w + 24) { parts[i] = newPart(false); continue; }
+        var sp = 1 + 2.6 * (burst || 0);
+        p.y += p.vy * dt * sp;
+        p.x += (p.vx + Math.sin(ts / 1300 + p.ph) * 6) * dt * sp;
+        if (p.y < -24 || p.x < -24 || p.x > w + 24) { parts[i] = newPart(false); if (burst) parts[i].y = h * (0.25 + Math.random() * 0.7); continue; }
         var tw = 0.55 + 0.45 * Math.sin(ts / 620 * p.sp + p.ph);
         var alpha = p.a * tw * intensity;
         if (alpha <= 0.004) continue;
         ctx.globalAlpha = Math.min(1, alpha);
-        var s = p.r * 4.4;
+        var s = p.r * 4.4 * (1 + 0.55 * (burst || 0));
         ctx.drawImage(sprite, p.x - s / 2, p.y - s / 2, s, s);
       }
       ctx.globalAlpha = 1;
@@ -137,6 +131,8 @@
         '<div class="intro__rays" aria-hidden="true"></div>' +
         '<div class="intro__seam" aria-hidden="true"></div>' +
         '<div class="intro__glow" aria-hidden="true"></div>' +
+        '<div class="intro__burst" aria-hidden="true"></div>' +
+        '<div class="intro__flash" aria-hidden="true"></div>' +
         '<div class="intro__vignette" aria-hidden="true"></div>' +
         '<canvas class="intro__dust" aria-hidden="true"></canvas>' +
         '<div class="intro__title">' +
@@ -153,6 +149,7 @@
         '</div>' +
         '<div class="intro__meta">' +
           '<span class="intro__loading" data-testid="intro-loading"></span>' +
+          '<span class="intro__dot" aria-hidden="true">·</span>' +
           '<span class="intro__pct" data-testid="intro-pct">0%</span>' +
         '</div>' +
       '</div>';
@@ -176,7 +173,7 @@
     if (!el) {
       el = build(opts);
       document.body.appendChild(el);
-      el.querySelector(".intro__skip").addEventListener("click", function () { dismiss(); });
+      el.querySelector(".intro__skip").addEventListener("click", function (e) { e.stopPropagation(); dismiss(); });
       el.addEventListener("click", function (e) { if (e.target === el) dismiss(); });
       document.addEventListener("keydown", function (e) {
         if (active && (e.key === "Escape" || e.key === "Esc")) dismiss();
@@ -196,7 +193,7 @@
 
   function resetVisual() {
     setVar("--p", "0"); setVar("--glow", "0"); setVar("--open", "0");
-    setVar("--k", "0"); setVar("--fade", "1"); setVar("--bloom", "0"); setVar("--title", "0");
+    setVar("--k", "0"); setVar("--fade", "1"); setVar("--bloom", "0"); setVar("--title", "0"); setVar("--burst", "0");
     var fill = el.querySelector(".intro__fill"); if (fill) fill.style.width = "0%";
     var bar = el.querySelector(".intro__bar"); if (bar) bar.setAttribute("aria-valuenow", "0");
     var pct = el.querySelector(".intro__pct"); if (pct) pct.textContent = "0%";
@@ -206,8 +203,11 @@
     opts = opts || {};
     lastOpts = opts;
     ensure(opts);
-    DUR = Math.max(1200, parseInt(opts.duration_ms, 10) || DUR);
+    DUR = Math.max(2000, parseInt(opts.duration_ms, 10) || DUR);
     OPEN_MAX = Math.min(88, Math.max(30, parseFloat(opts.door_open_deg) || OPEN_MAX));
+    // 단계 시각(ms) — 10초 표준(DUR=10000) 기준 비율 유지
+    T_OPEN = Math.round(DUR * 0.70); T_BURST = Math.round(DUR * 0.70);
+    T_OUT = Math.round(DUR * 0.92); T_END = DUR;
 
     active = true;
     el.hidden = false;
@@ -227,7 +227,7 @@
       // 모션 최소화: 회전·파티클 없이 '열린 서재' 정지 화면만 보여 주고 버튼으로 닫는다.
       mode = "static";
       setVar("--open", String(OPEN_MAX)); setVar("--k", "1"); setVar("--glow", "0.6");
-      setVar("--bloom", "0.6"); setVar("--title", "1"); setVar("--fade", "1");
+      setVar("--bloom", "0.5"); setVar("--title", "1"); setVar("--fade", "1"); setVar("--burst", "0");
       el.setAttribute("data-state", "static");
       var f = el.querySelector(".intro__fill"); if (f) f.style.width = "100%";
       var pc = el.querySelector(".intro__pct"); if (pc) pc.textContent = "100%";
@@ -246,35 +246,41 @@
   function frame(ts) {
     if (!active || mode !== "play") return;
     if (!startTs) startTs = ts;
-    var t = clamp01((ts - startTs) / DUR);
-    var p = 0.5 - 0.5 * Math.cos(Math.PI * t);   // 전체 부드러운 가감속 0..1
-    var P = p * 100;
-
-    var glow, open, fade, bloom, title;
-    if (P <= 20) { glow = P / 20; open = 0; }
-    else if (P <= 85) { glow = 1; open = OPEN_MAX * easeInOutCubic((P - 20) / 65); }
-    else { glow = 1; open = OPEN_MAX; }
+    var ms = ts - startTs;
+    if (ms < 0) ms = 0;
+    var prog = clamp01(ms / T_OPEN);              // 0..7s 문 열림·버퍼링 0→100%
+    var P = prog * 100;
+    var open = OPEN_MAX * easeInOutCubic(prog);   // 0..7s 문이 천천히 열림
     var k = open / OPEN_MAX;
-    fade = P <= 85 ? 1 : 1 - smooth((P - 85) / 15);
-    bloom = P <= 20 ? 0 : smooth((P - 20) / 26);
-    title = smooth((P - 36) / 26);
 
-    setVar("--p", P.toFixed(2));
+    // 황금빛 클라이맥스(7.0~9.2s) → 부드럽게 걷힘(9.2~10.0s)
+    var burstIn = smooth((ms - T_BURST) / 450);
+    var burstOut = 1 - smooth((ms - T_OUT) / Math.max(1, (T_END - T_OUT) * 0.78));
+    var burst = ms < T_BURST ? 0 : (ms < T_OUT ? burstIn : Math.max(0, burstOut));
+    var fade = ms < T_OUT ? 1 : 1 - smooth((ms - T_OUT) / Math.max(1, T_END - T_OUT));
+    var title = smooth((ms - 1700) / 900) * (ms < T_OUT + 200 ? 1 : 1 - smooth((ms - (T_OUT + 200)) / 520));
+    var glow = ms < T_OPEN ? (0.25 + 0.75 * smooth(prog * 1.05)) : (1 + 0.9 * burst);
+    var bloom = ms < T_BURST ? smooth(prog * 1.3) * 0.55 : (0.55 + 0.45 * burst);
+    var titleScale = 1;
+
+    setVar("--p", (P + (burst > 0 ? 0 : 0)).toFixed(2));
     setVar("--glow", glow.toFixed(3));
     setVar("--open", open.toFixed(2));
     setVar("--k", k.toFixed(3));
     setVar("--fade", fade.toFixed(3));
     setVar("--bloom", bloom.toFixed(3));
     setVar("--title", title.toFixed(3));
+    setVar("--burst", burst.toFixed(3));
+    setVar("--titleScale", titleScale.toFixed(3));
 
-    var fill = el.querySelector(".intro__fill"); if (fill) fill.style.width = P.toFixed(1) + "%";
+    var fill = el.querySelector(".intro__fill"); if (fill) fill.style.width = (P * (ms < T_OPEN ? 1 : 1)).toFixed(1) + "%";
     var bar = el.querySelector(".intro__bar"); if (bar) bar.setAttribute("aria-valuenow", String(Math.round(P)));
     var pct = el.querySelector(".intro__pct"); if (pct) pct.textContent = Math.round(P) + "%";
-    if (el.__dbg) { el.__dbg.p = P; el.__dbg.open = open; el.__dbg.t = t; }
+    if (el.__dbg) { el.__dbg.ms = ms; el.__dbg.p = P; el.__dbg.open = open; el.__dbg.burst = burst; el.__dbg.t = ms / DUR; }
 
-    if (dust) dust.draw(ts, Math.min(1, 0.18 + 0.9 * glow) * (0.35 + 0.65 * smooth((P - 8) / 40)));
+    if (dust) dust.draw(ts, Math.min(1.6, 0.16 + 0.55 * glow + 1.05 * burst), burst);
 
-    if (t >= 1) { finish(); return; }
+    if (ms >= T_END) { finish(); return; }
     raf = requestAnimationFrame(frame);
   }
 
@@ -305,24 +311,27 @@
       el.hidden = true;
     }
     markSeen();
+    try { window.scrollTo(0, 0); } catch (e) {}
     try { if (document.getElementById("view")) document.getElementById("view").focus({ preventScroll: true }); } catch (e) {}
+    try { root.dispatchEvent(new CustomEvent("haebom:intro-done")); } catch (e) {}
   }
 
-  /** 건너뛰기 · Esc · 바깥 클릭 */
+  /** 건너뛰기 · Esc · 바깥 클릭 → 즉시 홈으로 */
   function dismiss(immediate) {
     if (!active) return;
     markSeen();
-    if (prefersReduced() || immediate || mode === "static") { hideNow(); return; }
+    if (prefersReduced() || immediate || mode === "static") { hideNow(); try { window.scrollTo(0, 0); } catch (e) {} return; }
     active = false;
     cancelAnimationFrame(raf);
+    if (dust) dust.stop();
     el.classList.add("intro--out");
-    setTimeout(function () { if (!active) hideNow(); }, 340);
+    setTimeout(function () { if (!active) { hideNow(); try { window.scrollTo(0, 0); } catch (e) {} } }, 320);
   }
 
+  /** 페이지 로드마다 항상 재생 — 세션 스킵 없음 */
   function autoPlay(opts) {
-    if (seen()) { hideNow(); return false; }
     if (prefersReduced()) { return false; }
-    start(opts);
+    start(opts || {});
     return true;
   }
 
@@ -336,19 +345,23 @@
   // 테스트·검증용 읽기 전용 훅
   function debug() {
     if (!el) return null;
+    var ms = 0; try { ms = startTs ? (performance.now() - startTs) : 0; } catch (e) {}
     return {
       state: el.getAttribute("data-state"),
+      ms: Math.round(ms),
       p: parseFloat(el.style.getPropertyValue("--p") || "0"),
       open: parseFloat(el.style.getPropertyValue("--open") || "0"),
       glow: parseFloat(el.style.getPropertyValue("--glow") || "0"),
+      burst: parseFloat(el.style.getPropertyValue("--burst") || "0"),
       k: parseFloat(el.style.getPropertyValue("--k") || "0"),
       fade: parseFloat(el.style.getPropertyValue("--fade") || "1"),
-      active: active
+      active: active,
+      duration: DUR
     };
   }
 
   root.HaebomIntro = {
-    version: "2.0.0",
+    version: "2.2.0",
     DURATION: DUR,
     KEY: SS_KEY,
     autoPlay: autoPlay,

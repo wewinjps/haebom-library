@@ -1,37 +1,42 @@
-# 책을 나누다 · 모두의 도서관 (v2.1)
+# 책을 나누다 · 모두의 도서관 (v2.2)
 
 > **책으로 세상을 잇는 사회적 가치 플랫폼**
 > https://wewinjps.github.io/haebom-library/
 
-한국어 완역 고전 **49권**(PDF)과 실제 성우 MP3 오디오북 완역·해설 **7종(140트랙)**을
+한국어 완역 고전 **49권**(페이지형 읽기 전용 리더)과 실제 성우 MP3 오디오북 완역·해설 **7종(140트랙)**을
 회원가입·결제 없이 무료로 읽고 듣는 정적 도서관입니다. (고유 도서 **56권**)
 
-- 첫 화면: 6.5초 황금빛 문 오프닝 → 도서관 내부 사진형 히어로(`책을 나누다` / `모두의 도서관` / 슬로건)
-- 도서 카드: 표지 · 제목 · 원제 · 작가 · 장르 · 쪽수 · `📄 PDF 읽기` · `⬇ PDF 저장` · `🎧 오디오북`
-- 리더: 한국어 PDF 1·3쪽 미리보기 이미지 + 새 창에서 PDF 열기 + 다운로드 + **TTS 낭독**(Web Speech API)
-- 오디오북: 하단 고정 미니 플레이어 + 트랙 목록 시트 · 배속 0.8×~2.0× · 취침 타이머 15/30/60분 · `localStorage` 이어듣기 · 자동 다음 트랙
+- 첫 화면: **매 접속(페이지 로드/새로고침)마다 10.0초 황금빛 문 오프닝** — 0~7.0s 문이 열리며 중앙 버퍼링 바 0→100% · 7.0~9.2s 황금빛 광선·금가루 클라이맥스 · 9.2~10.0s 황금빛이 걷히며 홈 최상단으로 전환 → 도서관 내부 사진형 히어로(`책을 나누다` / `모두의 도서관` / 슬로건)
+- 도서 카드: 표지 · 제목 · 원제 · 작가 · 장르 · 쪽수 · **`📖 읽기 전용`(큰 주 버튼) · `🎧 듣기 전용`** — `PDF 저장` 없음
+- 리더(`modules/book-reader.js`): 화면 가득 **1장씩 넘기는 페이지형 e북 리더** — 큰 글자(모바일 19px·데스크톱 20px, A-/A+ 16~26px) · 좌/우 탭·버튼·스와이프·키보드 ←/→ · 하단 `1 / N쪽` 슬라이더 · 목차 시트 · 테마(따뜻한 종이/다크/화이트) · 이어읽기 · 현재 장 TTS
+- 듣기: MP3 오디오북 7종(하단 고정 미니 플레이어 · 트랙 시트 · 배속 · 취침 타이머) + 나머지 49권은 브라우저 TTS 낭독(리더 안 `🔊 이 장 듣기`)
+- 보호(`modules/content-guard.js`): 우클릭·복사·드래그·단축키(Ctrl/Cmd+S·P·U·C·Shift+I 등)·PrintScreen 가로채기 · 포커스 이탈/백그라운드 가림막(privacy veil) · 대각선 워터마크 · `@media print` 인쇄 차단 · 공개 저장소에 `.pdf` 원본 0건
 - UI 10개 언어: `ko`(기본) · `en` · `ja` · `zh-CN` · `zh-TW` · `es` · `fr` · `de` · `pt` · `hi`
+
+> 한계(정직 고지): 모바일 브라우저에서 OS 하드웨어 스크린샷 자체를 원천 차단하는 것은 네이티브 앱(`FLAG_SECURE` 등) 영역이라 불가능합니다. 웹에서 가능한 보호장치(선택·복사·인쇄 차단, 이탈 시 가림막, 워터마크, 원본 파일 비공개)를 모두 적용한 것입니다.
 
 ## 구조
 
 ```
-index.html                     단일 페이지 셸(헤더·푸터·스크립트)
-assets/css/app.css             전체 스타일(사진형 히어로 · 카드 · 리더 · 플레이어 · 인트로)
-assets/js/app.js               라우터(#/, #/g/<genre>, #/book/<id>) · 홈/책 상세 · TTS
-assets/js/intro.js             황금빛 문 오프닝(6.5초)
+index.html                     단일 페이지 셸(헤더·푸터·OG·스크립트)
+assets/css/app.css             전체 스타일(사진형 히어로 · 카드 · 읽기 전용 리더 · 플레이어 · 인트로 · 보호)
+assets/js/app.js               라우터(#/, #/g/<genre>, #/book/<id>) · 홈/책 상세 · 카드 액션
+assets/js/intro.js             황금빛 문 오프닝(10.0초 · 매 로드 재생)
 assets/js/i18n.js              번역 팩 로더(config/i18n/*.json)
+modules/book-reader.js         페이지형 읽기 전용 e북 리더(HaebomReader)
+modules/content-guard.js       복사·저장·인쇄 방지 + 가림막(HaebomGuard)
 modules/audiobook-player.js    MP3 오디오북 플레이어(미니 플레이어 + 트랙 시트)
 modules/monetization-slots.js  광고 슬롯(자체 배너) · 자율 모금함(결제 잠금)
 modules/haebom-community.js    하트·한 줄 서평(로컬 체험 모드 기본)
-config/site.json               브랜드 3단 위계 · 언어 · 오프닝
-config/i18n/*.json             10개 언어 번역 팩 (192키 × 10, 동일 키세트)
+config/site.json               브랜드 3단 위계 · 언어 · 오프닝(10000ms)
+config/i18n/*.json             10개 언어 번역 팩 (210키 × 10, 동일 키세트)
 config/monetization.json       운영·광고·모금함 설정 (외부 광고 0건 · 결제 잠금)
 config/community.json          커뮤니티 백엔드 설정 (api_base 빈 값 = 로컬 안전 모드)
-data/catalog.json              도서 56권 메타(제목·작가·장르·쪽수·차례·소개·오디오 트랙)
-books/*.pdf                    한국어 PDF 56권 (세탁·메타데이터 정리 완료)
-assets/covers/*.webp           표지 썸네일 56장 (440px)
-assets/previews/*.webp         PDF 미리보기 이미지 112장 (1·3쪽, 760px)
-assets/hero/library-hero.webp  사진형 히어로 배경(자체 생성 · 1344×756)
+data/catalog.json              도서 56권 메타(제목·작가·장르·쪽수·차례·소개·오디오 트랙 · reader 경로)
+data/reader-ko/<id>.json       한국어 본문 텍스트 56권(문단+제목 블록 · 목차) — 리더가 불러옴
+assets/covers/*.webp           표지 썸네일 56장 (440px · 구 브랜드/가격 문구 패치 완료)
+assets/og-books-shared-v22.jpg OG 공유 배너(1200×630 · library-hero.webp 기반)
+assets/hero/library-hero.webp  사진형 히어로 배경(1600×900)
 assets/intro/*                 오프닝 문·복도·서재 원화
 tests/e2e.py                   Playwright E2E (로컬/라이브)
 ```
@@ -40,22 +45,22 @@ tests/e2e.py                   Playwright E2E (로컬/라이브)
 
 | 자산 | 위치 | 비고 |
 | --- | --- | --- |
-| HTML·CSS·JS·i18n·catalog·표지·PDF 56권 (~150MB) | GitHub Pages (`main` 루트) | 같은 출처 → PDF iframe·fetch 그대로 동작 |
+| HTML·CSS·JS·i18n·catalog·표지·본문 텍스트 56권(~10MB) | GitHub Pages (`main` 루트) | 정적 JSON/이미지만 공개 · `.pdf` 원본 0건 |
 | 오디오북 MP3 140트랙 (~253MB) | GitHub Releases `audiobooks-v2.1` | `https://github.com/wewinjps/haebom-library/releases/download/audiobooks-v2.1/<slug>-<nn>.mp3` · `<audio>` 스트리밍 |
+
+원본 PDF는 공개 저장소에서 제거했고 `deliverables/`(비공개 작업 원본)에 보존합니다.
 
 ## 표기 원칙
 
 - 출판 표기: **해봄 (Haebom)** 단독. 저자는 원작 고전 작가만.
-- 외부 판매처·유료 결제 링크 0건 (판매처 도메인 13종 정규식 검색 0건).
-- 광고: 외부 광고 0건. 슬롯에는 솔직 광고 멘트(`이 공간은 여러분의 짧디짧은 광고 시청으로만 유지됩니다. 감사합니다.`)와 자체 안내 배너만.
-- 모금함: 결제 잠금(`unlocked_url: ""`) · 법적 고지 유지(`연말정산 소득·세액공제 불가 · ㈜선행 이익 0원 · 협약 후 가동 예정`).
-- 도네이션·커뮤니티 외부 요청 없음 (`api_base` 빈 값 → 로컬 체험 모드, 콘솔 에러 0).
+- 외부 판매처·유료 결제 링크 0건.
+- 광고: 외부 광고 0건. 슬롯에는 솔직 광고 멘트와 자체 안내 배너만.
+- 모금함: 결제 잠금(`unlocked_url: ""`) · 법적 고지 유지.
+- 커뮤니티 외부 요청 없음 (`api_base` 빈 값 → 로컬 체험 모드, 콘솔 에러 0).
 
 ## 개발
 
 ```bash
 ./scripts/serve.sh 8790            # 로컬 정적 서버
-python3 tests/e2e.py http://127.0.0.1:8790/   # Playwright E2E
+python3 tests/e2e.py http://127.0.0.1:8790/ /workspace/work/v2.2/screenshots_local   # Playwright E2E
 ```
-
-배포는 `main` 브랜치 push → GitHub Pages 자동 빌드.

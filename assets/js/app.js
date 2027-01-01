@@ -1,8 +1,9 @@
-/* 책을 나누다 · 모두의 도서관 — app.js (v2.1 · 2027-01-01)
- * 한국어 완역 고전 49권 PDF + 실제 성우 MP3 오디오북 완역해설 7종(140트랙)
+/* 책을 나누다 · 모두의 도서관 — app.js (v2.2 · 2027-01-01)
+ * 한국어 완역 고전 49권(페이지형 읽기 전용 리더) + 실제 성우 MP3 오디오북 완역해설 7종(140트랙)
  * 해시 라우트: #/ (홈) · #/g/<genre> · #/book/<id>
- * 전역 모듈: HaebomAudio(modules/audiobook-player.js) · HaebomMonetization · HaebomCommunity
- *            HaebomI18n(10개 언어) · HaebomIntro(황금빛 문 오프닝)
+ * 전역 모듈: HaebomAudio(modules/audiobook-player.js) · HaebomReader(modules/book-reader.js)
+ *            HaebomGuard(modules/content-guard.js) · HaebomMonetization · HaebomCommunity
+ *            HaebomI18n(10개 언어) · HaebomIntro(황금빛 문 오프닝 10초)
  * 브랜드 표기·기본 언어는 config/site.json 한 곳에서 바꾼다.
  */
 (function () {
@@ -109,7 +110,7 @@
     var ic = (S.site && S.site.intro) || {};
     return {
       brand: brandName(), tagline: brandTagline(),
-      duration_ms: ic.duration_ms || 6500,
+      duration_ms: ic.duration_ms || 10000,
       door_open_deg: ic.door_open_deg || 82
     };
   }
@@ -128,6 +129,8 @@
     setMeta("property", "og:site_name", brandName());
     setMeta("property", "og:title", t("meta.og_title", v));
     setMeta("property", "og:description", t("meta.og_desc", v));
+    setMeta("name", "twitter:title", t("meta.og_title", v));
+    setMeta("name", "twitter:description", t("meta.og_desc", v));
     document.documentElement.lang = S.lang;
   }
 
@@ -257,7 +260,7 @@
         '<p class="hero__slogan" data-testid="hero-slogan">' + esc(brandSlogan()) + '</p>' +
         '<ul class="hero__chips" data-testid="hero-chips">' +
           '<li>' + esc(t("hero.chip_free", null, "무료 열람 · 결제 0원")) + '</li>' +
-          '<li>' + esc(t("hero.chip_books", { n: n - na }, "한국어 완역 고전 PDF")) + '</li>' +
+          '<li>' + esc(t("hero.chip_books", { n: n - na }, "한국어 완역 고전 {n}권")) + '</li>' +
           '<li>' + esc(t("hero.chip_audio", null, "🎧 오디오북 7종 · 140트랙")) + '</li>' +
         '</ul>' +
         '<div class="hero__cta">' +
@@ -287,7 +290,7 @@
           '<p class="audio-card__meta">' + esc(b.audio.duration_text) + ' · ' + esc(t("audio.tracks", { n: b.audio.tracks }, b.audio.tracks + "트랙")) + '</p>' +
           '<div class="audio-card__acts">' +
             '<button type="button" class="btn btn--gold btn--sm" data-audio-open="' + esc(b.id) + '" data-testid="audio-open-' + esc(b.id) + '">' + esc(t("audio.listen", null, "▶ 오디오북 듣기")) + '</button>' +
-            '<a class="btn btn--ghost btn--sm" href="#/book/' + esc(b.id) + '">' + esc(t("audio.pdf", null, "📄 PDF 보기")) + '</a>' +
+            '<button type="button" class="btn btn--ghost btn--sm" data-read-open="' + esc(b.id) + '" data-testid="audio-read-' + esc(b.id) + '">' + esc(t("audio.read", null, "📖 읽기 전용")) + '</button>' +
           '</div>' +
         '</div>' +
       '</article>';
@@ -339,9 +342,8 @@
         '<p class="card__en">' + esc(ws) + '</p>' +
         '<p class="card__meta">' + esc(bookAuthor(b)) + ' · ' + esc(t("card.pages", { n: b.pages }, b.pages + "쪽")) + '</p>' +
         '<div class="card__acts">' +
-          '<a class="card__act" href="#/book/' + esc(b.id) + '" data-testid="card-read">' + esc(t("card.read_pdf", null, "📄 PDF 읽기")) + '</a>' +
-          '<a class="card__act" href="' + esc(b.pdf) + '" download>' + esc(t("card.save_pdf", null, "⬇ PDF 저장")) + '</a>' +
-          (b.audio ? '<button type="button" class="card__act card__act--audio" data-audio-open="' + esc(b.id) + '">' + esc(t("card.audio", null, "🎧 오디오북")) + '</button>' : '') +
+          '<button type="button" class="card__act card__act--read" data-read-open="' + esc(b.id) + '" data-testid="card-read-' + esc(b.id) + '">' + esc(t("card.read_only", null, "📖 읽기 전용")) + '</button>' +
+          '<button type="button" class="card__act card__act--listen" data-listen-open="' + esc(b.id) + '" data-testid="card-listen-' + esc(b.id) + '">' + esc(t("card.listen_only", null, "🎧 듣기 전용")) + '</button>' +
         '</div>' +
       '</div>' +
     '</article>';
@@ -362,6 +364,7 @@
       }
     }
     grid.innerHTML = html;
+    bindCardActions(grid);
     $all("[data-ad-infeed]", grid).forEach(function (ph) {
       var idx = parseInt(ph.getAttribute("data-ad-infeed"), 10);
       var slot = HaebomMonetization.createSlot({ placement: "list_infeed", index: idx });
@@ -385,7 +388,7 @@
       '<div class="about__grid">' +
         '<div class="about__card">' +
           '<h3>' + esc(t("about.free_h", null, "무료 열람 · 결제 0원")) + '</h3>' +
-          '<p>' + esc(t("about.free_p", null, "모든 책은 회원가입·결제 없이 PDF로 읽고 저장할 수 있습니다. 오디오북 7종도 무료로 듣습니다.")) + '</p>' +
+          '<p>' + esc(t("about.free_p", null, "모든 책은 회원가입·결제 없이 읽기 전용 뷰어로 열람할 수 있습니다. 오디오북 7종도 무료로 듣습니다.")) + '</p>' +
           '<p class="about__legal">' + esc(legal) + '</p>' +
         '</div>' +
         '<div class="about__card">' +
@@ -430,7 +433,34 @@
         if (rc) rc.innerHTML = resultCountText(w.length);
       });
     }
-    bindAudioOpeners();
+    bindCardActions(VIEW);
+  }
+
+  function bindCardActions(root) {
+    $all("[data-read-open]", root || document).forEach(function (btn) {
+      if (btn.__boundRead) return;
+      btn.__boundRead = true;
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        var id = btn.getAttribute("data-read-open");
+        var b = S.byId[id];
+        if (window.HaebomReader) window.HaebomReader.open(id, { title: b ? bookTitle(b) : "" });
+      });
+    });
+    $all("[data-listen-open]", root || document).forEach(function (btn) {
+      if (btn.__boundListen) return;
+      btn.__boundListen = true;
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        var id = btn.getAttribute("data-listen-open");
+        var b = S.byId[id];
+        if (b && b.audio) {
+          if (window.HaebomAudio) window.HaebomAudio.open(id, { autoplay: true, sheet: false });
+        } else if (window.HaebomReader) {
+          window.HaebomReader.open(id, { title: b ? bookTitle(b) : "", tts: true });
+        }
+      });
+    });
   }
 
   function bindAudioOpeners(root) {
@@ -478,27 +508,16 @@
           '<div class="book__badges">' +
             '<span class="pill pill--gold">' + esc(t("card.pages", { n: b.pages }, b.pages + "쪽")) + '</span>' +
             (isAudio ? '<span class="pill pill--audio">🎧 ' + esc(t("audio.tracks", { n: b.audio.tracks }, b.audio.tracks + "트랙")) + ' · ' + esc(b.audio.duration_text) + '</span>' : '') +
-            '<span class="pill pill--ghost">' + esc(t("book.pill_free", null, "무료 PDF · 결제 0원")) + '</span>' +
+            '<span class="pill pill--ghost">' + esc(t("book.pill_free", null, "무료 열람 · 결제 0원")) + '</span>' +
           '</div>' +
           '<p class="book__blurb">' + esc(b.blurb) + '</p>' +
           '<div class="book__actions">' +
-            '<a class="btn btn--gold" href="#pdfview" data-testid="book-read-pdf">' + esc(t("book.read_pdf", null, "📄 PDF 읽기")) + '</a>' +
-            '<a class="btn btn--ghost" href="' + esc(b.pdf) + '" download data-testid="book-save-pdf">' + esc(t("book.save_pdf", null, "⬇ PDF 저장")) + '</a>' +
-            (isAudio ? '<button type="button" class="btn btn--gold" data-audio-open="' + esc(b.id) + '" data-testid="book-audio-btn">' + esc(t("book.audio", null, "🎧 오디오북 듣기")) + '</button>' : '') +
+            '<button type="button" class="btn btn--gold btn--xl" data-read-open="' + esc(b.id) + '" data-testid="book-read">' + esc(t("book.read_only", null, "📖 읽기 전용")) + '</button>' +
+            '<button type="button" class="btn btn--gold" data-listen-open="' + esc(b.id) + '" data-testid="book-listen">' + esc(t("book.listen_only", null, "🎧 듣기 전용")) + '</button>' +
           '</div>' +
+          '<p class="book__keepnote" data-testid="book-keep-note">' + esc(t("book.keep_note", null, "평생소장 파일 구매 기능은 추후 오픈 예정입니다.")) + '</p>' +
         '</div>' +
       '</header>' +
-      '<section class="pdfview" id="pdfview" data-testid="pdfview">' +
-        '<div class="pdfview__bar"><span class="pdfview__label">' + esc(t("book.pdf_label", null, "📄 한국어 PDF 미리보기")) + ' · ' + esc(b.size_mb) + ' MB · ' + esc(t("card.pages", { n: b.pages }, b.pages + "쪽")) + '</span>' +
-          '<a class="btn btn--ghost btn--sm" href="' + esc(b.pdf) + '" target="_blank" rel="noopener" data-testid="book-open-new">' + esc(t("book.open_new", null, "새 창에서 열기 ↗")) + '</a></div>' +
-        '<div class="pdfview__pages" data-testid="pdf-previews">' +
-          (b.preview || []).map(function (src, i) {
-            return '<a class="pdfview__page" href="' + esc(b.pdf) + '" target="_blank" rel="noopener" aria-label="' + esc(t("book.pdf_title", { title: wt }, wt + " PDF")) + ' ' + (i + 1) + '">' +
-              '<img src="' + esc(src) + '" alt="' + esc(wt) + ' PDF ' + (i + 1) + '" loading="lazy"></a>';
-          }).join("") +
-        '</div>' +
-      '</section>' +
-      ttsBarHtml(b) +
       (isAudio ? audioTracksHtml(b) : '') +
       '<div class="book__cols">' +
         '<section class="panel"><h2>' + esc(t("book.toc", null, "차례")) + '</h2>' +
@@ -521,8 +540,8 @@
     '</div>';
 
     VIEW.innerHTML = html;
+    bindCardActions(VIEW);
     bindAudioOpeners(VIEW);
-    bindTts(b);
     if (isAudio) bindTrackList(b);
 
     var cm = document.getElementById("community-mount");

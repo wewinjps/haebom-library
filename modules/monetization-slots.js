@@ -18,7 +18,7 @@
  *
  * 지금 상태(2026-12-31): AdSense·AdFit·애드포스트 모두 enabled:false · approved:false
  * → 실제 광고 코드는 0건(허위 광고 없음). 대신 자체하우스 안내 배너와
- *   "광고 슬롯 준비 완료 · 승인 후 자동 활성" 표기만 나간다. (v2.1: 외부 판매처 링크 없음)
+ *   "광고 슬롯 준비 완료 · 승인 후 자동 활성" 표기만 나간다. (v2.2: 외부 판매처 링크 없음)
  *   승인 후에는 config 의 해당 provider 를 enabled:true, approved:true, client/unit 채우면
  *   그 즉시 같은 슬롯 자리에 진짜 광고 유닛이 붙는다.
  */
@@ -60,7 +60,7 @@
     };
   }
 
-  /** n번째(1-based) 챕터 전환·만화 페이지·목록 카드 뒤에 슬롯을 넣을지. */
+  /** n번째(1-based) 챕터 전환·책 페이지·목록 카드 뒤에 슬롯을 넣을지. */
   function shouldInsert(placement, n) {
     var p = placements();
     if (placement === "novel_chapter") return n % p.novel_chapter_every === 0;
@@ -103,7 +103,7 @@
     return out;
   }
 
-  /** 이 슬롯에 넣을 자체하우스 배너 한 건(결정론적 순환). v2.1: 외부 판매처 링크 없음(도서관 내부 안내만). */
+  /** 이 슬롯에 넣을 자체하우스 배너 한 건(결정론적 순환). v2.2: 외부 판매처 링크 없음(도서관 내부 안내만). */
   function houseAdFor(index, work) {
     var list = houseList();
     if (!list.length) return null;
