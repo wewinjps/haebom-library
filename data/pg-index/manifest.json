@@ -1,0 +1,652 @@
+{
+ "schema": 1,
+ "site": "haebom-library",
+ "tier": "tier2-gutenberg-all",
+ "generated_at": "2027-01-02T12:52:50+09:00",
+ "source": "https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv",
+ "source_bytes": 21303820,
+ "source_seconds": 13.79,
+ "source_sha256": "585d9527f0e569be",
+ "fields": [
+  "id",
+  "title",
+  "author",
+  "death_year",
+  "kr_pd",
+  "lang",
+  "subjects"
+ ],
+ "shard_size": 1500,
+ "counts": {
+  "books": 78572,
+  "languages": 56,
+  "kr_pd": 54652,
+  "kr_check": 23920
+ },
+ "rights_rule": {
+  "us": "Project Gutenberg 수록 = 미국 퍼블릭 도메인 전제(PG 정책). 별도 표기 없음.",
+  "kr": "kr_pd=1: 저자 사망연도 + 70년 만료(사망 1956년 이하, 2027 기준). kr_pd=0: 사망연도 미상 또는 만료 전 — 한국에서는 출처 링크만 표시(전체 열람 금지)."
+ },
+ "reader": {
+  "ebook_page": "https://www.gutenberg.org/ebooks/{id}",
+  "plain_text": "https://www.gutenberg.org/cache/epub/{id}/pg{id}.txt",
+  "gutendex": "https://gutendex.com/books/{id}/",
+  "note": "원문은 저장소에 넣지 않는다. 읽기 화면에서 위 주소로 온디맨드 연결(0원)."
+ },
+ "etiquette": "주 1회 CSV 1회 요청 · User-Agent HaebomLibraryIndexer/1.0 · 개별 책 크롤 없음",
+ "total_index_bytes": 12403698,
+ "shards": [
+  {
+   "lang": "en",
+   "file": "shards/pg-en-01.json",
+   "count": 1500,
+   "kr_pd": 1294
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-02.json",
+   "count": 1500,
+   "kr_pd": 1349
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-03.json",
+   "count": 1500,
+   "kr_pd": 1345
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-04.json",
+   "count": 1500,
+   "kr_pd": 1307
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-05.json",
+   "count": 1500,
+   "kr_pd": 1138
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-06.json",
+   "count": 1500,
+   "kr_pd": 1098
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-07.json",
+   "count": 1500,
+   "kr_pd": 896
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-08.json",
+   "count": 1500,
+   "kr_pd": 1034
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-09.json",
+   "count": 1500,
+   "kr_pd": 978
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-10.json",
+   "count": 1500,
+   "kr_pd": 1049
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-11.json",
+   "count": 1500,
+   "kr_pd": 1035
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-12.json",
+   "count": 1500,
+   "kr_pd": 1078
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-13.json",
+   "count": 1500,
+   "kr_pd": 1048
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-14.json",
+   "count": 1500,
+   "kr_pd": 983
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-15.json",
+   "count": 1500,
+   "kr_pd": 998
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-16.json",
+   "count": 1500,
+   "kr_pd": 846
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-17.json",
+   "count": 1500,
+   "kr_pd": 861
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-18.json",
+   "count": 1500,
+   "kr_pd": 828
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-19.json",
+   "count": 1500,
+   "kr_pd": 1014
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-20.json",
+   "count": 1500,
+   "kr_pd": 1037
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-21.json",
+   "count": 1500,
+   "kr_pd": 1018
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-22.json",
+   "count": 1500,
+   "kr_pd": 1074
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-23.json",
+   "count": 1500,
+   "kr_pd": 1060
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-24.json",
+   "count": 1500,
+   "kr_pd": 1058
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-25.json",
+   "count": 1500,
+   "kr_pd": 1034
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-26.json",
+   "count": 1500,
+   "kr_pd": 1046
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-27.json",
+   "count": 1500,
+   "kr_pd": 969
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-28.json",
+   "count": 1500,
+   "kr_pd": 854
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-29.json",
+   "count": 1500,
+   "kr_pd": 993
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-30.json",
+   "count": 1500,
+   "kr_pd": 1013
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-31.json",
+   "count": 1500,
+   "kr_pd": 896
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-32.json",
+   "count": 1500,
+   "kr_pd": 847
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-33.json",
+   "count": 1500,
+   "kr_pd": 797
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-34.json",
+   "count": 1500,
+   "kr_pd": 795
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-35.json",
+   "count": 1500,
+   "kr_pd": 732
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-36.json",
+   "count": 1500,
+   "kr_pd": 889
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-37.json",
+   "count": 1500,
+   "kr_pd": 939
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-38.json",
+   "count": 1500,
+   "kr_pd": 923
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-39.json",
+   "count": 1500,
+   "kr_pd": 890
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-40.json",
+   "count": 1500,
+   "kr_pd": 979
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-41.json",
+   "count": 1500,
+   "kr_pd": 928
+  },
+  {
+   "lang": "en",
+   "file": "shards/pg-en-42.json",
+   "count": 660,
+   "kr_pd": 310
+  },
+  {
+   "lang": "fr",
+   "file": "shards/pg-fr-01.json",
+   "count": 1500,
+   "kr_pd": 1357
+  },
+  {
+   "lang": "fr",
+   "file": "shards/pg-fr-02.json",
+   "count": 1500,
+   "kr_pd": 1161
+  },
+  {
+   "lang": "fr",
+   "file": "shards/pg-fr-03.json",
+   "count": 1230,
+   "kr_pd": 1152
+  },
+  {
+   "lang": "fi",
+   "file": "shards/pg-fi-01.json",
+   "count": 1500,
+   "kr_pd": 1345
+  },
+  {
+   "lang": "fi",
+   "file": "shards/pg-fi-02.json",
+   "count": 1500,
+   "kr_pd": 1214
+  },
+  {
+   "lang": "fi",
+   "file": "shards/pg-fi-03.json",
+   "count": 699,
+   "kr_pd": 551
+  },
+  {
+   "lang": "de",
+   "file": "shards/pg-de-01.json",
+   "count": 1500,
+   "kr_pd": 1233
+  },
+  {
+   "lang": "de",
+   "file": "shards/pg-de-02.json",
+   "count": 957,
+   "kr_pd": 723
+  },
+  {
+   "lang": "nl",
+   "file": "shards/pg-nl-01.json",
+   "count": 1116,
+   "kr_pd": 811
+  },
+  {
+   "lang": "it",
+   "file": "shards/pg-it-01.json",
+   "count": 1108,
+   "kr_pd": 987
+  },
+  {
+   "lang": "es",
+   "file": "shards/pg-es-01.json",
+   "count": 893,
+   "kr_pd": 735
+  },
+  {
+   "lang": "hu",
+   "file": "shards/pg-hu-01.json",
+   "count": 654,
+   "kr_pd": 628
+  },
+  {
+   "lang": "pt",
+   "file": "shards/pg-pt-01.json",
+   "count": 654,
+   "kr_pd": 536
+  },
+  {
+   "lang": "zh",
+   "file": "shards/pg-zh-01.json",
+   "count": 435,
+   "kr_pd": 98
+  },
+  {
+   "lang": "sv",
+   "file": "shards/pg-sv-01.json",
+   "count": 256,
+   "kr_pd": 215
+  },
+  {
+   "lang": "el",
+   "file": "shards/pg-el-01.json",
+   "count": 216,
+   "kr_pd": 172
+  },
+  {
+   "lang": "eo",
+   "file": "shards/pg-eo-01.json",
+   "count": 124,
+   "kr_pd": 67
+  },
+  {
+   "lang": "la",
+   "file": "shards/pg-la-01.json",
+   "count": 106,
+   "kr_pd": 70
+  },
+  {
+   "lang": "ca",
+   "file": "shards/pg-ca-01.json",
+   "count": 97,
+   "kr_pd": 79
+  },
+  {
+   "lang": "da",
+   "file": "shards/pg-da-01.json",
+   "count": 85,
+   "kr_pd": 75
+  },
+  {
+   "lang": "tl",
+   "file": "shards/pg-tl-01.json",
+   "count": 57,
+   "kr_pd": 28
+  },
+  {
+   "lang": "pl",
+   "file": "shards/pg-pl-01.json",
+   "count": 30,
+   "kr_pd": 26
+  },
+  {
+   "lang": "no",
+   "file": "shards/pg-no-01.json",
+   "count": 23,
+   "kr_pd": 17
+  },
+  {
+   "lang": "fy",
+   "file": "shards/pg-fy-01.json",
+   "count": 21,
+   "kr_pd": 19
+  },
+  {
+   "lang": "ja",
+   "file": "shards/pg-ja-01.json",
+   "count": 21,
+   "kr_pd": 7
+  },
+  {
+   "lang": "af",
+   "file": "shards/pg-af-01.json",
+   "count": 17,
+   "kr_pd": 12
+  },
+  {
+   "lang": "cy",
+   "file": "shards/pg-cy-01.json",
+   "count": 15,
+   "kr_pd": 13
+  },
+  {
+   "lang": "cs",
+   "file": "shards/pg-cs-01.json",
+   "count": 12,
+   "kr_pd": 6
+  },
+  {
+   "lang": "is",
+   "file": "shards/pg-is-01.json",
+   "count": 7,
+   "kr_pd": 5
+  },
+  {
+   "lang": "bg",
+   "file": "shards/pg-bg-01.json",
+   "count": 6,
+   "kr_pd": 5
+  },
+  {
+   "lang": "fur",
+   "file": "shards/pg-fur-01.json",
+   "count": 6,
+   "kr_pd": 0
+  },
+  {
+   "lang": "ga",
+   "file": "shards/pg-ga-01.json",
+   "count": 6,
+   "kr_pd": 6
+  },
+  {
+   "lang": "he",
+   "file": "shards/pg-he-01.json",
+   "count": 6,
+   "kr_pd": 3
+  },
+  {
+   "lang": "te",
+   "file": "shards/pg-te-01.json",
+   "count": 6,
+   "kr_pd": 0
+  },
+  {
+   "lang": "ro",
+   "file": "shards/pg-ro-01.json",
+   "count": 5,
+   "kr_pd": 4
+  },
+  {
+   "lang": "ru",
+   "file": "shards/pg-ru-01.json",
+   "count": 5,
+   "kr_pd": 3
+  },
+  {
+   "lang": "sl",
+   "file": "shards/pg-sl-01.json",
+   "count": 5,
+   "kr_pd": 5
+  },
+  {
+   "lang": "sr",
+   "file": "shards/pg-sr-01.json",
+   "count": 4,
+   "kr_pd": 4
+  },
+  {
+   "lang": "enm",
+   "file": "shards/pg-enm-01.json",
+   "count": 3,
+   "kr_pd": 3
+  },
+  {
+   "lang": "gl",
+   "file": "shards/pg-gl-01.json",
+   "count": 3,
+   "kr_pd": 3
+  },
+  {
+   "lang": "arp",
+   "file": "shards/pg-arp-01.json",
+   "count": 2,
+   "kr_pd": 1
+  },
+  {
+   "lang": "ceb",
+   "file": "shards/pg-ceb-01.json",
+   "count": 2,
+   "kr_pd": 1
+  },
+  {
+   "lang": "gla",
+   "file": "shards/pg-gla-01.json",
+   "count": 2,
+   "kr_pd": 2
+  },
+  {
+   "lang": "ilo",
+   "file": "shards/pg-ilo-01.json",
+   "count": 2,
+   "kr_pd": 0
+  },
+  {
+   "lang": "ar",
+   "file": "shards/pg-ar-01.json",
+   "count": 1,
+   "kr_pd": 0
+  },
+  {
+   "lang": "bo",
+   "file": "shards/pg-bo-01.json",
+   "count": 1,
+   "kr_pd": 1
+  },
+  {
+   "lang": "br",
+   "file": "shards/pg-br-01.json",
+   "count": 1,
+   "kr_pd": 0
+  },
+  {
+   "lang": "et",
+   "file": "shards/pg-et-01.json",
+   "count": 1,
+   "kr_pd": 1
+  },
+  {
+   "lang": "fa",
+   "file": "shards/pg-fa-01.json",
+   "count": 1,
+   "kr_pd": 1
+  },
+  {
+   "lang": "ia",
+   "file": "shards/pg-ia-01.json",
+   "count": 1,
+   "kr_pd": 1
+  },
+  {
+   "lang": "iu",
+   "file": "shards/pg-iu-01.json",
+   "count": 1,
+   "kr_pd": 0
+  },
+  {
+   "lang": "mi",
+   "file": "shards/pg-mi-01.json",
+   "count": 1,
+   "kr_pd": 1
+  },
+  {
+   "lang": "myn",
+   "file": "shards/pg-myn-01.json",
+   "count": 1,
+   "kr_pd": 1
+  },
+  {
+   "lang": "nah",
+   "file": "shards/pg-nah-01.json",
+   "count": 1,
+   "kr_pd": 1
+  },
+  {
+   "lang": "nap",
+   "file": "shards/pg-nap-01.json",
+   "count": 1,
+   "kr_pd": 1
+  },
+  {
+   "lang": "oc",
+   "file": "shards/pg-oc-01.json",
+   "count": 1,
+   "kr_pd": 0
+  },
+  {
+   "lang": "oji",
+   "file": "shards/pg-oji-01.json",
+   "count": 1,
+   "kr_pd": 1
+  },
+  {
+   "lang": "rmq",
+   "file": "shards/pg-rmq-01.json",
+   "count": 1,
+   "kr_pd": 1
+  },
+  {
+   "lang": "sa",
+   "file": "shards/pg-sa-01.json",
+   "count": 1,
+   "kr_pd": 0
+  },
+  {
+   "lang": "sco",
+   "file": "shards/pg-sco-01.json",
+   "count": 1,
+   "kr_pd": 0
+  }
+ ]
+}
