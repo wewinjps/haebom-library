@@ -85,3 +85,13 @@ python3 tests/e2e_v23_bookmarks.py http://127.0.0.1:8790/ /workspace/work/v2.3/s
 python3 tests/e2e_v231_intro.py http://127.0.0.1:8790/ /workspace/work/v2.3.1/local   # v2.3.1 오프닝 기본 재생 E2E
 python3 tests/e2e_v232_boot.py http://127.0.0.1:8790/ /workspace/work/v2.3.2/local   # v2.3.2 첫 페인트 딥그린 0% E2E
 ```
+
+## 📜 구텐베르크 원문 학습관 (2027-01-02 추가 · 441권)
+
+- **정체성(정직 표기)**: 퍼블릭 도메인 **영문 원문 전체 + 한국어 안내 학습판**입니다. 한국어 완역 본문은 아직 수록되지 않았습니다(카탈로그 `ko_full:false`, `type:"gutenberg_guide"`, `wing:"glib"`).
+- **데이터**: `data/catalog.json`의 `wing:"glib"` 441권 · 본문 `data/reader-glib/glib-<번호>.json` · 표지 `assets/covers/glib-<번호>.webp`(440×624) · 장르 탭 `구텐베르크 원문 학습관`.
+- **리더**: 기존 페이지형 리더(`modules/book-reader.js`)를 그대로 사용합니다. 한국어 안내 → ENGLISH ORIGINAL 순서이며, 긴 문단은 `r-m` 블록(줄바꿈 보존)으로 묶어 대용량 도서도 한 장씩 넘길 수 있습니다. 도서별 `reader` 경로를 사용합니다.
+- **노출 규칙**: 홈 기본 `전체` 탭은 기존 56권만 유지(회귀 0). 검색어를 입력하면 구텐베르크 학습관까지 함께 검색되고, `구텐베르크 원문 학습관` 탭에서 441권 전체를 봅니다.
+- **검증 게이트(2027-01-02)**: 67개 배치 zip(670권) 중 441권만 반영 — 권리 보류 191(멕시코 사후 100년 보류 149 + 역자·비미국 보류 42), 중복 차단 26(LIVE 97·기존 서고·내부 PG·뮤즈 CSV), 수록작 겹침 의심 보류 10, 수화 실패 2. `HYDRATION_REQUIRED`·`$0.00`·`TODO`·금지 브랜드 0건.
+- **이어받기**: `scripts/batch_ko_hydrate.py` + `work/gemini-hydration-ko/state.json`(670권 상태 원장) · `work/gemini-hydration-ko/dedup_audit_ko.csv`.
+- **Tier 2(설계만)**: 구텐베르크 전권(~75,000권)은 GitHub Pages 1GB 한도를 넘으므로 `Gutendex` 검색 + 실시간 스트리밍 리더로 확장하는 설계 메모는 `docs/GUTENBERG_TIER2_ARCHITECTURE.md` 참조(이번 배포에는 미적용).

@@ -223,5 +223,8 @@
   "search.query": " · für „{q}“",
   "skip.link": "Zum Inhalt springen",
   "top.lang_label": "Sprache wählen",
-  "top.replay": "Intro erneut ansehen"
+  "top.replay": "Intro erneut ansehen",
+  "genre.glib": "Gutenberg-Lernausgaben",
+  "hero.chip_glib": "📜 {n} Gutenberg-Lernausgaben",
+  "book.pill_guide": "Englischer Originaltext · koreanischer Leitfaden"
 }

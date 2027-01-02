@@ -459,6 +459,7 @@
       var ty = blocks[i][0], tx = blocks[i][1];
       if (ty === "h") html += '<h2 class="r-h" data-bi="' + i + '">' + esc(tx) + '</h2>';
       else if (ty === "s") html += '<p class="r-s" data-bi="' + i + '">' + esc(tx) + '</p>';
+      else if (ty === "m") html += '<p class="r-p r-m" data-bi="' + i + '">' + esc(tx) + '</p>';
       else html += '<p class="r-p" data-bi="' + i + '">' + esc(tx) + '</p>';
     }
     flow.innerHTML = html;
@@ -683,7 +684,9 @@
     updateTtsBtn();
     updateBookmarkBtn();
 
-    fetch("data/reader-ko/" + encodeURIComponent(id) + ".json", { cache: "no-cache" })
+    var bookRec = root.__haebom && root.__haebom.state && root.__haebom.state.byId && root.__haebom.state.byId[id];
+    var readerSrc = (bookRec && bookRec.reader) ? bookRec.reader : ("data/reader-ko/" + encodeURIComponent(id) + ".json");
+    fetch(readerSrc, { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (data) {
         if (seq !== cur.loadSeq || !cur.open) return;

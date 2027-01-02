@@ -191,7 +191,7 @@
   }
   function updateMeta() {
     if (!S.catalog) return;
-    var n = S.catalog.books.length;
+    var n = S.catalog.books.filter(function (b) { return !b.wing; }).length;
     var na = S.catalog.books.filter(function (b) { return !!b.audio; }).length;
     var v = { brand: brandName(), tagline: brandTagline(), slogan: brandSlogan(), n: n, na: na };
     document.title = t("meta.title", v);
@@ -207,7 +207,7 @@
   function applyStaticI18n() {
     $all("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
     $all("[data-i18n-html]").forEach(function (el) {
-      var n = S.catalog ? S.catalog.books.length : 56;
+      var n = S.catalog ? S.catalog.books.filter(function (b) { return !b.wing; }).length : 56;
       el.innerHTML = t(el.getAttribute("data-i18n-html"), { brand: esc(brandName()), tagline: esc(brandTagline()), n: n });
     });
     $all("[data-i18n-title]").forEach(function (el) { el.setAttribute("title", t(el.getAttribute("data-i18n-title"))); });
@@ -470,9 +470,16 @@
 
   // ───────────────────────── home ─────────────────────────
   function filteredBooks() {
-    var list = S.catalog.books;
-    if (S.genre !== "all") list = list.filter(function (x) { return x.genre === S.genre; });
     var q = S.query.trim().toLowerCase();
+    var list;
+    if (S.genre === "all") {
+      // 기본 '전체' 탭은 기존 한국어 서고만 보여 주고(회귀 0), 검색어를 입력하면 구텐베르크 원문 학습관까지 함께 찾는다.
+      list = S.catalog.books.filter(function (x) { return q ? true : !x.wing; });
+    } else if (S.genre === "glib") {
+      list = S.catalog.books.filter(function (x) { return x.wing === "glib"; });
+    } else {
+      list = S.catalog.books.filter(function (x) { return x.genre === S.genre; });
+    }
     if (q) {
       list = list.filter(function (x) {
         var s = [x.title, x.title_en, x.author, x.author_en, x.blurb, (x.toc || []).join(" ")].join(" ").toLowerCase();
@@ -483,8 +490,9 @@
   }
 
   function heroHtml() {
-    var n = S.catalog.books.length;
+    var n = S.catalog.books.filter(function (b) { return !b.wing; }).length;
     var na = S.catalog.books.filter(function (b) { return !!b.audio; }).length;
+    var ng = S.catalog.books.filter(function (b) { return b.wing === "glib"; }).length;
     return '<section class="hero" data-testid="hero" aria-label="' + esc(t("hero.aria", null, "소개")) + '">' +
       '<div class="hero__bg" data-testid="hero-bg" role="img" aria-label="' + esc(t("hero.bg_alt", null, "따뜻한 고전 도서관 내부")) + '"></div>' +
       '<div class="hero__scrim" aria-hidden="true"></div>' +
@@ -496,6 +504,7 @@
         '<ul class="hero__chips" data-testid="hero-chips">' +
           '<li>' + esc(t("hero.chip_free", null, "무료 열람 · 결제 0원")) + '</li>' +
           '<li>' + esc(t("hero.chip_books", { n: n - na }, "한국어 완역 고전 {n}권")) + '</li>' +
+          (ng > 0 ? '<li data-testid="hero-chip-glib">' + esc(t("hero.chip_glib", { n: ng }, "📜 구텐베르크 원문 학습판 {n}권")) + '</li>' : '') +
           '<li>' + esc(t("hero.chip_audio", null, "🎧 오디오북 7종 · 140트랙")) + '</li>' +
         '</ul>' +
         '<div class="hero__cta">' +
@@ -545,7 +554,8 @@
     c.books.forEach(function (b) { counts[b.genre] = (counts[b.genre] || 0) + 1; });
     var cur = S.genre;
     var html = '<nav class="genres wrap" id="genres" aria-label="' + esc(t("genre.tabs_aria", null, "장르 탭")) + '">';
-    html += '<button type="button" class="genre-tab" data-genre="all" aria-pressed="' + (cur === "all") + '">' + esc(genreLabel("all")) + ' <span class="cnt">' + c.books.length + '</span></button>';
+    var nMain = c.books.filter(function (b) { return !b.wing; }).length;
+    html += '<button type="button" class="genre-tab" data-genre="all" aria-pressed="' + (cur === "all") + '">' + esc(genreLabel("all")) + ' <span class="cnt">' + nMain + '</span></button>';
     c.genres.forEach(function (g) {
       if (!(counts[g.id] > 0)) return;
       html += '<button type="button" class="genre-tab" data-genre="' + esc(g.id) + '" aria-pressed="' + (cur === g.id) + '" title="' + esc(g.tagline || "") + '">' +
@@ -761,6 +771,7 @@
           '<div class="book__badges">' +
             '<span class="pill pill--gold">' + esc(t("card.pages", { n: b.pages }, b.pages + "쪽")) + '</span>' +
             (isAudio ? '<span class="pill pill--audio">🎧 ' + esc(t("audio.tracks", { n: b.audio.tracks }, b.audio.tracks + "트랙")) + ' · ' + esc(b.audio.duration_text) + '</span>' : '') +
+            (b.wing === "glib" ? '<span class="pill pill--ghost" data-testid="book-glib-badge">' + esc(t("book.pill_guide", null, "영문 원문 · 한국어 안내")) + '</span>' : '') +
             '<span class="pill pill--ghost">' + esc(t("book.pill_free", null, "무료 열람 · 결제 0원")) + '</span>' +
           '</div>' +
           '<p class="book__blurb">' + esc(b.blurb) + '</p>' +
@@ -790,7 +801,7 @@
             '<dt>' + esc(t("book.info_publisher", null, "출판사")) + '</dt><dd>' + esc(t("book.publisher_val", null, "해봄 (Haebom)")) + '</dd>' +
             '<dt>' + esc(t("book.info_pages", null, "쪽수")) + '</dt><dd>' + esc(t("card.pages", { n: b.pages }, b.pages + "쪽")) + '</dd>' +
             (isAudio ? '<dt>' + esc(t("book.info_audio", null, "오디오북")) + '</dt><dd>' + esc(t("audio.tracks", { n: b.audio.tracks }, b.audio.tracks + "트랙")) + ' · ' + esc(b.audio.duration_text) + '</dd>' : '') +
-            '<dt>' + esc(t("book.info_lang", null, "언어")) + '</dt><dd>' + esc(t("book.info_lang_val", null, "한국어 (기본) · UI 10개 언어")) + '</dd>' +
+            '<dt>' + esc(t("book.info_lang", null, "언어")) + '</dt><dd>' + esc(b.lang_note ? b.lang_note : t("book.info_lang_val", null, "한국어 (기본) · UI 10개 언어")) + '</dd>' +
           '</dl>' +
         '</section>' +
       '</div>' +

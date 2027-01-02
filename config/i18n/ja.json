@@ -223,5 +223,8 @@
   "search.query": " · 検索語「{q}」",
   "skip.link": "本文へスキップ",
   "top.lang_label": "言語を選択",
-  "top.replay": "オープニングをもう一度見る"
+  "top.replay": "オープニングをもう一度見る",
+  "genre.glib": "グーテンベルク原文学習館",
+  "hero.chip_glib": "📜 グーテンベルク原文学習版 {n}冊",
+  "book.pill_guide": "英語原文・韓国語ガイド"
 }

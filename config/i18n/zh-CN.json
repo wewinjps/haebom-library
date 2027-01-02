@@ -223,5 +223,8 @@
   "search.query": " · 搜索词“{q}”",
   "skip.link": "跳到正文",
   "top.lang_label": "选择语言",
-  "top.replay": "重播开场"
+  "top.replay": "重播开场",
+  "genre.glib": "古腾堡原文学习馆",
+  "hero.chip_glib": "📜 古腾堡原文学习版 {n}册",
+  "book.pill_guide": "英文原文 · 韩文导读"
 }

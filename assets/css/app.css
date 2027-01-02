@@ -876,6 +876,7 @@ body.guard-veiled .guard-veil { display: flex; }
 }
 .reader__flow p { margin: 0 0 .95em; text-indent: .92em; text-align: justify; word-break: keep-all; overflow-wrap: break-word; }
 .reader__flow p.r-s { font-size: .86em; opacity: .86; text-indent: 0; }
+.reader__flow p.r-m { white-space: pre-line; text-indent: 0; }
 .reader__flow h2 {
   margin: .5em 0 .75em; font-size: 1.3em; line-height: 1.42; font-weight: 800; color: var(--r-accent);
   text-align: left; word-break: keep-all; overflow-wrap: break-word; break-after: avoid;

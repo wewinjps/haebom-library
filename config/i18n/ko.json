@@ -223,5 +223,8 @@
   "search.query": " · 검색어 “{q}”",
   "skip.link": "본문으로 건너뛰기",
   "top.lang_label": "언어 선택",
-  "top.replay": "오프닝 다시 보기"
+  "top.replay": "오프닝 다시 보기",
+  "genre.glib": "구텐베르크 원문 학습관",
+  "hero.chip_glib": "📜 구텐베르크 원문 학습판 {n}권",
+  "book.pill_guide": "영문 원문 · 한국어 안내"
 }

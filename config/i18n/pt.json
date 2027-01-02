@@ -223,5 +223,8 @@
   "search.query": " · para “{q}”",
   "skip.link": "Pular para o conteúdo",
   "top.lang_label": "Escolher idioma",
-  "top.replay": "Ver a abertura de novo"
+  "top.replay": "Ver a abertura de novo",
+  "genre.glib": "Edições de aprendizagem Gutenberg",
+  "hero.chip_glib": "📜 {n} edições de aprendizagem Gutenberg",
+  "book.pill_guide": "Original em inglês · guia em coreano"
 }
